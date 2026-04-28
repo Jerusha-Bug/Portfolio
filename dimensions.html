@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="view-transition" content="same-origin">
+    <title>MAKKIE | SPATIAL CARDS</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon"> 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        nammaBg: '#F2F2F2',
+                        nammaDark: '#0A0A0A',
+                        nammaWarm: '#F5F4F0',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F2F2F2;
+            color: #000000;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            body, a, button, .menu-link, #about-close, .group, .spotlight-card {
+                cursor: none !important;
+            }
+        }
+
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-scrolling iframe { pointer-events: none; }
+
+        .text-huge {
+            font-size: clamp(10rem, 30vw, 40rem);
+            line-height: 0.8;
+            letter-spacing: -0.06em;
+        }
+
+        .nav-blend {
+            mix-blend-mode: difference;
+            color: #ffffff;
+        }
+
+        .logo-stretch {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        ::view-transition-old(hero-dimensions),
+        ::view-transition-new(hero-dimensions) {
+            animation-duration: 0.9s;
+            animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        /* Spotlight 光晕卡片特效 */
+        .spotlight-card {
+            position: relative;
+        }
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(800px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(255,255,255,0.08), transparent 40%);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="selection:bg-black selection:text-white font-sans">
+
+    <div id="custom-cursor" class="fixed top-0 left-0 w-3 h-3 md:w-4 md:h-4 bg-blue-600 rounded-full pointer-events-none z-[100] hidden md:block transition-transform duration-75"></div>
+
+    <!-- 导航栏 -->
+    <nav id="main-nav" class="fixed top-6 md:top-10 left-0 w-full z-[70] flex justify-center pointer-events-none nav-blend">
+        <div class="w-full max-w-[1440px] px-6 flex justify-between items-center text-xs tracking-widest uppercase font-medium">
+            <div class="w-1/3 md:w-1/4 text-left pointer-events-auto">
+                <a href="index.html" class="hover:opacity-50 transition-opacity font-bold">MAKKIE</a>
+            </div>
+            <div class="hidden md:block w-1/4 text-left pointer-events-auto">
+                <button class="lang-toggle hover:opacity-50 transition-opacity">EN</button>
+            </div>
+            <div class="w-1/3 md:w-1/4 text-center md:text-right md:pr-12 pointer-events-auto">
+                <button id="menu-toggle" class="hover:opacity-50 transition-opacity" data-i18n="navMenu">MENU</button>
+            </div>
+            <div class="w-1/3 md:w-1/4 text-right pointer-events-auto flex justify-end gap-6">
+                <button class="lang-toggle hover:opacity-50 transition-opacity md:hidden">EN</button>
+                <button id="about-toggle" class="hover:opacity-50 transition-opacity hidden md:inline-block uppercase" data-i18n="navTalk">ABOUT ME!</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 全屏菜单 -->
+    <div id="menu-overlay" class="fixed inset-0 bg-nammaDark text-white z-[60] flex flex-col justify-between px-6 pt-32 pb-10 transform -translate-y-full will-change-transform">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 h-full content-center max-w-[1440px] mx-auto w-full">
+            <div class="md:col-span-6 flex flex-col gap-6 md:gap-10 text-5xl md:text-7xl font-black uppercase tracking-tighter items-start">
+                <a href="index.html" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuHome">HOME.</a>
+                <a href="index.html#section-archive" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuWork">WORK.</a>
+                <button id="menu-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left" data-i18n="menuAbout">ABOUT ME.</button>
+            </div>
+            <div class="md:col-span-4 md:col-start-9 flex flex-col justify-end text-xs md:text-sm font-medium tracking-widest uppercase gap-4 pb-4">
+                <p class="text-gray-500 border-b border-white/20 pb-4 mb-2" data-i18n="menuSocial">SOCIALS</p>
+                <div class="flex flex-col gap-1">
+                    <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:opacity-50 transition-opacity">TWITTER / X</a>
+                    <a href="#" class="copy-email-btn hover:opacity-50 transition-opacity lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 独立悬浮的 CLOSE 按钮 (专属于 ABOUT ME 浮层) -->
+    <div id="about-close-container" class="fixed top-6 md:top-10 right-6 md:right-10 z-[100] text-xs tracking-widest uppercase font-medium pointer-events-auto opacity-0 invisible">
+        <button id="about-close" class="hover:opacity-50 transition-opacity text-black" data-i18n="navClose">CLOSE</button>
+    </div>
+
+    <!-- ABOUT ME 下拉浮层 -->
+    <div id="about-overlay" data-lenis-prevent class="fixed inset-0 bg-[#EAEAEA] text-nammaDark z-[80] flex flex-col transform -translate-y-full will-change-transform overflow-y-auto hide-scrollbar">
+        <div class="max-w-[1440px] w-full mx-auto px-6 md:px-10 pt-32 md:pt-40 pb-32">
+            <h2 class="text-[12vw] leading-none font-black uppercase tracking-tighter mb-16 md:mb-32 flex flex-wrap items-center">
+                <span data-i18n="aboutTitle1" class="w-full block mb-2 md:mb-4">HELLO,</span>
+                <span class="inline-block w-[1.8em] h-[0.85em] bg-gray-300 rounded-xl md:rounded-2xl overflow-hidden mr-3 md:mr-4 shrink-0">
+                    <img src="https://media.hey-makkie.cn/videos/MYSELF.gif" alt="Makkie Vibe" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500">
+                </span>
+                <span data-i18n="aboutTitle2">我是MAKKIE.</span>
+            </h2>
+
+            <div class="flex flex-col w-full border-t border-black/10">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelIntro">NAME</div>
+                    <div class="md:col-span-10 w-full">
+                        <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="aboutValueIntro">
+                            UIUX DESIGNER. FOCUSING ON EMOTIONAL SYSTEMS & WEB3.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelExp">EXPERIENCE</div>
+                    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp1Title">UIUX DESIGNER @ 职屿科技</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp1Desc">主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp1Time">2024.10 - 2025.11</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp2Title">品牌文化专员 @ 远东控股集团</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp2Desc">主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp2Time">2023.07 - 2024.07</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp3Title">视觉设计实习 @ 科大讯飞</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp3Desc">参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp3Time">2022.11 - 2023.01</span>
+                        </div>
+                    </div>
+                </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2">AWARDS</div>
+    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+
+        <!-- 黑客松 -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">Third Prize · HerSolidity Pink Hackathon</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">情绪星域 · Track 1: Life & Co-existence · Powered by Avalanche, Web3Compass</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026.04</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/hackathon-cert.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+        <!-- Founderz -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">AI Skills 4 Women · Class of 2026</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">Founderz Business School × Microsoft · Barcelona, Spain</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/certificate-ai-skills-4-women.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+    </div>
+</div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start md:items-center py-8 md:py-12 border-b border-black/10 group cursor-pointer copy-email-btn" data-email="zhuaizhuaizhang@gmail.com" title="Click to copy">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black" data-i18n="aboutLabelContact">EMAIL</div>
+                    <div class="md:col-span-10 text-3xl md:text-5xl lg:text-6xl font-black lowercase text-black/15 group-hover:text-black transition-colors duration-500">
+                        zhuaizhuaizhang@gmail.com
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Hero 文字区 -->
+    <section class="relative w-full min-h-[85vh] flex flex-col justify-between px-6 pt-32 pb-10 md:pb-12 max-w-[1440px] mx-auto overflow-hidden" id="section-intro">
+        <!-- 标题向上推，拉大与底部的距离 -->
+        <div class="relative z-10 flex-1 flex justify-center items-center pb-[10vh] md:pb-[15vh]" style="view-transition-name: hero-dimensions;">
+            <h1 class="text-[14vw] md:text-[10vw] font-black uppercase tracking-tighter leading-none text-nammaDark reveal-text text-center mix-blend-multiply" data-i18n="heroTitle">
+                SPATIAL CARDS
+            </h1>
+        </div>
+        
+        <div class="relative z-10 w-full grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 border-t border-black/10 pt-8 md:pt-10 font-medium text-[10px] md:text-xs uppercase tracking-widest reveal-fade">
+            <div class="text-left">
+                <p class="text-gray-500 mb-2" data-i18n="roleLabel">ROLE</p>
+                <p data-i18n="roleValue" class="text-nammaDark">UX Strategy & UI Design</p>
+            </div>
+            <div class="text-left md:text-center">
+                <p class="text-gray-500 mb-2" data-i18n="contextLabel">CONTEXT</p>
+                <p data-i18n="contextValue" class="text-nammaDark">Gamified Exploration</p>
+            </div>
+            <div class="text-left md:text-right">
+                <p class="text-gray-500 mb-2" data-i18n="yearLabel">YEAR</p>
+                <p data-i18n="yearValue" class="text-nammaDark">2025</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 1.5 封面大图占位 -->
+    <section class="w-full md:w-3/4 mx-auto h-[60vh] md:h-[85vh] relative overflow-hidden mb-16 md:mb-24 md:rounded-[24px] reveal-fade mt-10 md:mt-16">
+        <video src="https://media.hey-makkie.cn/videos/SpatialCard/lulaimobile.webm" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover parallax-img"></video>
+    </section>
+
+    <!-- 1.7 项目概览 -->
+    <section class="relative w-full max-w-[1440px] mx-auto pb-24 md:pb-32 px-6 flex flex-col justify-between">
+        <div class="flex flex-col md:flex-row justify-between items-start mb-16 md:mb-24">
+            <h2 class="text-[10vw] md:text-[6vw] font-black uppercase tracking-tighter leading-[1] text-nammaDark w-full md:w-[85%] reveal-text" data-i18n="dimOverviewTitle">
+                将线下空间转化为可持续的数字体验。
+            </h2>
+        </div>
+        <div class="flex flex-col md:flex-row justify-between items-end">
+            <div class="font-medium text-[10px] md:text-xs tracking-widest uppercase text-gray-500 mb-10 md:mb-0 reveal-fade">
+                <p data-i18n="dimOverviewLabel">PROJECT OVERVIEW</p>
+            </div>
+            <div class="w-full md:w-1/2 lg:w-5/12 flex flex-col gap-4">
+                <p class="text-xl md:text-2xl text-gray-800 leading-relaxed font-normal reveal-fade" data-i18n="heroOverviewP1">
+                    Spatial Card 平台承载不同品牌的"空间名片"，用户可在其中自由探索、与AI对话、收集人格标签与纪念章。
+                </p>
+                <p class="text-xl md:text-2xl text-gray-800 leading-relaxed font-normal reveal-fade" data-i18n="heroOverviewP2">
+                    我们完成了「鹿来本格料理」与「西交利物浦浦创汇 X³Co-Venture」两张空间卡的设计与开发。西浦空间卡目前仍在持续使用中。
+                </p>
+                <p class="text-xl md:text-2xl text-gray-800 leading-relaxed font-normal reveal-fade" data-i18n="heroOverviewP3">
+                    鹿来是一次更复杂的探索——它让我们真正理解了产品与场景匹配的边界。以下以鹿来为例，完整呈现这次探索的过程与反思。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2 洞察: 商业自嗨与真实动机的错位 -->
+    <section class="w-full bg-[#E5E5E5] py-24 md:py-32 px-6 overflow-hidden border-t border-black/5">
+        <div class="max-w-[1440px] mx-auto">
+            <div class="flex flex-col items-center text-center mb-16 md:mb-24 reveal-fade">
+                <p class="text-[10px] md:text-xs tracking-widest uppercase text-gray-500 font-medium mb-4" data-i18n="dimInsightLabel">CORE INSIGHT</p>
+                <h2 class="text-3xl md:text-5xl font-light tracking-tight text-nammaDark mb-8" data-i18n="dimInsightTitle">品牌故事 ≠ 用户想要的价值</h2>
+                <p class="text-base md:text-lg text-gray-600 leading-relaxed max-w-3xl" data-i18n="dimInsightIntro">
+                    鹿来是苏州一家有四间门店的日料餐厅，老板对每一处细节都有自己的故事——从金涧村运来的石头、每家门店不同的巧思、八年磨一刀的厨师。但用户进店只关心一件事：这里值不值得我停下来。品牌故事本身没有问题。问题是"传输"这个动作。用户不想被教育，但愿意主动发现。
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-black/10 border border-black/10 rounded-[24px] overflow-hidden reveal-fade shadow-sm">
+                <!-- 左侧商业目标 -->
+                <div class="bg-[#F2F2F2] p-10 md:p-16 flex flex-col justify-center group hover:bg-white transition-colors duration-500">
+                    <span class="font-mono text-xs text-gray-400 mb-6 uppercase tracking-widest" data-i18n="dimInsightLeftTitle">「甲方视角」</span>
+                    <ul class="text-lg md:text-2xl font-black uppercase tracking-tighter text-nammaDark space-y-4">
+                        <li data-i18n="dimInsightLeft1">精心布置的每一景每一物</li>
+                        <li class="text-gray-400" data-i18n="dimInsightLeft2">承载品牌理念的空间叙事</li>
+                        <li data-i18n="dimInsightLeft3">希望被看见的匠心细节</li>
+                    </ul>
+                </div>
+                <!-- 右侧用户动机 -->
+                <div class="bg-[#EAEAEA] p-10 md:p-16 flex flex-col justify-center group hover:bg-white transition-colors duration-500">
+                    <span class="font-mono text-xs text-nammaBlue font-bold mb-6 uppercase tracking-widest" data-i18n="dimInsightRightTitle">「用户真实动机」</span>
+                    <ul class="text-lg md:text-2xl font-black uppercase tracking-tighter text-nammaDark space-y-4">
+                        <li data-i18n="dimInsightRight1">这里好不好玩？</li>
+                        <li class="text-gray-400" data-i18n="dimInsightRight2">有没有什么给我的？</li>
+                        <li data-i18n="dimInsightRight3">我现在有点无聊，给我一个继续的理由</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3 设计方向: FROM FLOW TO INTERFACE -->
+    <section class="w-full bg-nammaDark py-32 md:py-48 px-6 text-white overflow-hidden">
+        <div class="max-w-[1440px] mx-auto flex flex-col gap-24 md:gap-32">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start reveal-fade">
+                <div class="font-medium text-[10px] md:text-xs tracking-widest uppercase text-gray-500 mb-10 md:mb-0 w-full md:w-1/3">
+                    <p data-i18n="dimDirectionLabel">DESIGN DIRECTION</p>
+                </div>
+                <div class="w-full md:w-2/3 lg:w-1/2">
+                    <h3 class="text-4xl md:text-6xl font-light tracking-tight text-white mb-8" data-i18n="dimDirectionTitle">
+                        FROM FLOW TO INTERFACE
+                    </h3>
+                    <p class="text-lg md:text-xl text-gray-400 leading-relaxed font-normal" data-i18n="dimDirectionIntro">
+                        怎么把线下的一次体验，变成一个数字关系的起点？如何让用户从"被告知"变成"主动发现"？我们的答案是：把信息藏进探索里。不是品牌介绍，而是360场景里可以点击的石头；不是菜单说明，而是板前厨师顺口说的那句话；不是优惠推送，而是用户自己触发的惊喜。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 平台机制 (Spotlight Cards) -->
+            <div class="w-full md:w-5/6 mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 group/spotlight">
+                <!-- Card 1 -->
+                <div class="spotlight-card bg-[#111111] border border-white/5 rounded-2xl reveal-fade overflow-hidden flex flex-col group/card cursor-pointer">
+                    <div class="spotlight-content flex flex-col h-full">
+                        <div class="w-full aspect-[4/3] bg-[#0A0A0A] relative overflow-hidden flex justify-center items-center p-8">
+                            <img src="https://media.hey-makkie.cn/images/SpatialCard/banqian.png" class="absolute inset-0 w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Step 1">
+                            <div class="absolute inset-0 bg-black/60 group-hover/card:bg-black/60 transition-colors duration-500 z-0"></div>
+                            <h4 class="text-3xl font-black text-white text-center uppercase tracking-tighter relative z-10 drop-shadow-lg" data-i18n="dimDirCard1Title">01 空间化信息</h4>
+                        </div>
+                        <div class="flex flex-col p-6 md:p-8 flex-1 border-t border-white/5 bg-[#111111]">
+                            <p class="text-base font-bold text-white mb-2" data-i18n="dimDirCard1Desc1">品牌细节藏在场景中</p>
+                            <p class="text-sm text-gray-500" data-i18n="dimDirCard1Desc2">被动呈现 → 主动触发</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div class="spotlight-card bg-[#111111] border border-white/5 rounded-2xl reveal-fade overflow-hidden flex flex-col group/card cursor-pointer" style="transition-delay: 100ms;">
+                    <div class="spotlight-content flex flex-col h-full">
+                        <div class="w-full aspect-[4/3] bg-[#0A0A0A] relative overflow-hidden flex justify-center items-center p-8">
+                            <img src="https://media.hey-makkie.cn/images/SpatialCard/echo.png" class="absolute inset-0 w-full h-full object-cover object-bottom group-hover/card:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Step 2">
+                            <div class="absolute inset-0 bg-black/40 group-hover/card:bg-black/60 transition-colors duration-500 z-0"></div>
+                            <h4 class="text-3xl font-black text-white text-center uppercase tracking-tighter relative z-10 drop-shadow-lg" data-i18n="dimDirCard2Title">02 双线交互结构</h4>
+                        </div>
+                        <div class="flex flex-col p-6 md:p-8 flex-1 border-t border-white/5 bg-[#111111]">
+                            <p class="text-base font-bold text-white mb-2" data-i18n="dimDirCard2Desc1">Echo提问 + NPC回应</p>
+                            <p class="text-sm text-gray-500" data-i18n="dimDirCard2Desc2">用户感到被理解，而非答题</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div class="spotlight-card bg-[#111111] border border-white/5 rounded-2xl reveal-fade overflow-hidden flex flex-col group/card cursor-pointer" style="transition-delay: 200ms;">
+                    <div class="spotlight-content flex flex-col h-full">
+                        <div class="w-full aspect-[4/3] bg-[#0A0A0A] relative overflow-hidden flex justify-center items-center p-8">
+                            <img src="https://media.hey-makkie.cn/images/SpatialCard/collect.png" class="absolute inset-0 w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" style="object-position: center 45%" alt="Step 2">
+                            <div class="absolute inset-0 bg-black/40 group-hover/card:bg-black/60 transition-colors duration-500 z-0"></div>
+                            <h4 class="text-3xl font-black text-white text-center uppercase tracking-tighter relative z-10 drop-shadow-lg" data-i18n="dimDirCard3Title">03 行为驱动奖励</h4>
+                        </div>
+                        <div class="flex flex-col p-6 md:p-8 flex-1 border-t border-white/5 bg-[#111111]">
+                            <p class="text-base font-bold text-white mb-2" data-i18n="dimDirCard3Desc1">探索触发优惠与成就</p>
+                            <p class="text-sm text-gray-500" data-i18n="dimDirCard3Desc2">留存动机来自参与感</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- 4 作品展示 (LuLai Case Study) -->
+    <section class="w-full bg-nammaWarm pt-24 pb-32 md:pb-48 px-6 border-t border-black/5">
+        <div class="max-w-[1440px] mx-auto">
+            <div class="mb-16 md:mb-24 flex flex-col md:flex-row justify-between md:items-end">
+                <div class="overflow-hidden">
+                    <h2 class="block text-4xl md:text-6xl font-black uppercase tracking-tighter text-nammaDark mb-6 md:mb-0 reveal-text" data-i18n="dimCaseTitle">
+                        LuLai Spatial Card
+                    </h2>
+                </div>
+                <div class="overflow-hidden">
+                    <p class="block font-medium text-[10px] md:text-xs tracking-widest uppercase text-gray-500 reveal-fade" data-i18n="dimCaseSub">VISUAL PROTOTYPE & DECISIONS</p>
+                </div>
+            </div>
+
+            <!-- 2x2 并列排版矩阵 -->
+            <div class="w-full md:w-3/4 mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-10">
+                
+                <!-- Decision 01 -->
+                <div class="w-full flex flex-col gap-6 reveal-fade">
+                    <div class="w-full aspect-[4/5] bg-gray-200 relative overflow-hidden rounded-2xl">
+                        <video src="https://media.hey-makkie.cn/videos/SpatialCard/Renderings.webm" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-1000"></video>
+                    </div>
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-bold text-nammaDark mb-4" data-i18n="dimDec1Title">Decision 01 | 重构探索触发逻辑</h3>
+                        <p class="text-gray-600 text-sm md:text-base leading-relaxed" data-i18n="dimDec1Text">360场景中设置可点击热区，触发NPC对白与品牌故事片段。用户路径完全自由，无强制引导。</p>
+                    </div>
+                </div>
+
+                <!-- Decision 02 -->
+                <div class="w-full flex flex-col gap-6 reveal-fade">
+                    <div class="w-full aspect-[4/5] bg-gray-200 relative overflow-hidden rounded-2xl">
+                        <img src="https://media.hey-makkie.cn/images/SpatialCard/choose.jpg" class="absolute inset-0 w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-1000">
+                    </div>
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-bold text-nammaDark mb-4" data-i18n="dimDec2Title">Decision 02 | 角色身份选择</h3>
+                        <p class="text-gray-600 text-sm md:text-base leading-relaxed" data-i18n="dimDec2Text">进入陆来前，用户可选择自己的身份——店长、服务员、老板、厨师。身份不同，看见的空间就不同。</p>
+                    </div>
+                </div>
+
+                <!-- Decision 03 -->
+                <div class="w-full flex flex-col gap-6 reveal-fade">
+                    <div class="w-full aspect-[4/5] bg-gray-200 relative overflow-hidden rounded-2xl">
+                        <video src="https://media.hey-makkie.cn/videos/SpatialCard/lulai.mp4" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-100 hover:scale-[1.05] transition-transform duration-1000"></video>
+                    </div>
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-bold text-nammaDark mb-4" data-i18n="dimDec3Title">Decision 03 | 身份驱动的对话</h3>
+                        <p class="text-gray-600 text-sm md:text-base leading-relaxed" data-i18n="dimDec3Text">视觉不同角色触发不同的NPC对话路线与视觉呈现。同一块石头，店长眼里是记忆，厨师眼里是仪式。</p>
+                    </div>
+                </div>
+
+                <!-- Decision 04 -->
+                <div class="w-full flex flex-col gap-6 reveal-fade">
+                    <div class="w-full aspect-[4/5] bg-gray-200 relative overflow-hidden rounded-2xl">
+                        <img src="https://media.hey-makkie.cn/images/SpatialCard/coupon.jpg" class="absolute inset-0 w-full h-full object-cover opacity-90 hover:scale-105 transition-transform duration-1000">
+                    </div>
+                    <div>
+                        <h3 class="text-xl md:text-2xl font-bold text-nammaDark mb-4" data-i18n="dimDec4Title">Decision 04 | 以探索行为驱动奖励</h3>
+                        <p class="text-gray-600 text-sm md:text-base leading-relaxed" data-i18n="dimDec4Text">解锁与NPC交互后自然触发隐藏奖励——优惠券、惊喜菜品、店铺成就。奖励不是入口，而是探索的结果。</p>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- 5 诚实的反思: MVP vs Vision + 场景错位 + 语录收尾 -->
+    <section class="w-full bg-[#111111] py-24 md:py-32 px-6 text-white overflow-hidden">
+        <div class="max-w-[1440px] mx-auto">
+            
+            <div class="flex flex-col md:flex-row justify-between items-start mb-16 reveal-fade">
+                <div class="w-full md:w-1/3 mb-6 md:mb-0">
+                    <p class="font-medium text-[10px] md:text-xs tracking-widest uppercase text-gray-500" data-i18n="dimReflectLabel">HONEST REFLECTION</p>
+                </div>
+                <div class="w-full md:w-2/3 lg:w-1/2">
+                    <h2 class="text-3xl md:text-5xl font-light tracking-tight text-white" data-i18n="dimReflectTitle">概念版与实际交付的差距</h2>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 mb-24 md:mb-32">
+                <div class="flex flex-col gap-6 reveal-fade">
+                    <div class="w-full aspect-[4/3] md:aspect-[16/9] bg-black rounded-2xl border border-white/5 p-8 md:p-12 flex flex-col justify-center relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-br from-nammaBlue/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <span class="font-mono text-xs text-nammaBlue uppercase tracking-widest relative z-10 mb-4 font-bold" data-i18n="dimVisionTag">THE VISION / 理想蓝图</span>
+                        <h3 class="text-2xl md:text-3xl font-bold relative z-10 mb-4" data-i18n="dimVisionTitle">AI 驱动的动态探索</h3>
+                        <p class="text-sm md:text-base text-gray-400 leading-relaxed relative z-10" data-i18n="dimVisionText">根据用户人格标签，AI实时调整NPC对话方式——同一个石头，对「逃离系」用户说沉默，对「好奇系」用户说故事。</p>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-6 reveal-fade">
+                    <div class="w-full aspect-[4/3] md:aspect-[16/9] bg-black rounded-2xl border border-white/5 p-8 md:p-12 flex flex-col justify-center relative overflow-hidden">
+                        <span class="font-mono text-xs text-gray-600 uppercase tracking-widest relative z-10 mb-4" data-i18n="dimMvpTag">CURRENT MVP / 妥协版本</span>
+                        <h3 class="text-2xl md:text-3xl font-bold relative z-10 mb-4 text-gray-300" data-i18n="dimMvpCardTitle">固定文案的现实交付</h3>
+                        <p class="text-sm md:text-base text-gray-500 leading-relaxed relative z-10" data-i18n="dimMvpText">受限于开发周期，NPC对话为写死文本。360场景叠加交互的技术约束，也压缩了可触发点的密度。用户更多时候是观众，而不是参与者。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 场景错位 -->
+            <div class="w-full md:w-3/4 mx-auto border-t border-white/10 pt-16 md:pt-24 reveal-fade flex flex-col gap-6 md:gap-8">
+                <h3 class="text-2xl md:text-4xl font-light tracking-tight text-white mb-4" data-i18n="dimSceneTitle">场景错位与真正的舞台</h3>
+                <p class="text-lg md:text-xl text-gray-400 leading-relaxed font-normal" data-i18n="dimSceneText1">
+                    我们在最初的设计里植入了大量品牌故事——但实际投放后发现，餐饮用户并不关心石头从哪里运来。线上游逛时长很高，却未能转化为到店行动。
+                </p>
+                <p class="text-lg md:text-xl text-gray-400 leading-relaxed font-normal" data-i18n="dimSceneText2">
+                    这个失效，反而让我们看清了这套系统真正的舞台：不是餐厅——用户来这里是为了吃饭，探索是附加的。而是美术馆、文旅、开放式空间——在那里，探索本身就是目的，用户踏入物理空间时，「线上熟悉感」与「线下真实感」的碰撞会产生一种奇妙的沉浸体验：Novel Familiarity。这是我第一次意识到，找到正确的场景，比打磨产品本身更先发生。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 大字报语录收尾 -->
+    <section class="w-full bg-[#E5E5E5] py-32 md:py-48 px-4 text-center flex flex-col items-center justify-center overflow-hidden">
+        <div class="max-w-[1440px] mx-auto reveal-fade">
+            <p class="text-[8vw] md:text-[6vw] font-black uppercase tracking-tighter leading-[0.85] text-nammaDark">
+                <span class="block" data-i18n="dimQuote1">PEOPLE DO NOT STAY FOR STORIES.</span>
+                <span class="block text-gray-400" data-i18n="dimQuote2">THEY STAY FOR VALUE.</span>
+                <span class="block mt-4 md:mt-8 text-nammaBlue" data-i18n="dimQuote3">STORIES ONLY MATTER AFTER VALUE IS FELT.</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- 🌟 全局统一 Footer -->
+    <section class="w-full relative bg-[#E5E5E5]" id="section-footer">
+        
+        <div class="w-full h-screen overflow-hidden flex flex-col justify-end bg-[#E5E5E5]" id="footer-content">
+            
+            <div class="w-full max-w-[1440px] mx-auto px-6 flex flex-col justify-end h-full pb-6">
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 z-10 shrink-0 w-full mb-12 mt-24">
+                    
+                    <!-- 仅替换左侧目录与社交部分 -->
+                    <div class="md:col-span-4 flex flex-col gap-12 font-medium text-xs md:text-sm tracking-widest uppercase text-black">
+                        <div class="flex flex-col gap-4 items-start">
+                            <a href="index.html" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuHome">HOME.</a>
+                            <a href="index.html#section-archive" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuWork">WORK.</a>
+                            <button id="footer-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left uppercase" data-i18n="menuAbout">ABOUT ME.</button>
+                        </div>
+                        <div class="flex flex-col gap-1 text-gray-500">
+                            <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:text-black transition-colors w-fit">TWITTER / X</a>
+                            <a href="#" class="copy-email-btn hover:text-black transition-colors text-black w-fit lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4 md:col-start-9 flex md:justify-end font-medium text-xs md:text-sm tracking-wider uppercase text-black">
+                        <ul class="space-y-6">
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core1">UIUX 与 情绪系统</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core2">AI 驱动工作流</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core3">Web3 生态探索</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core4">Vibecoding 与 前端开发</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <div class="w-full shrink-0 flex flex-col justify-end z-0">
+                    <svg class="logo-stretch w-full block origin-bottom" style="height: 5vh;" viewBox="0 0 409 91" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10.6875 0H28L42.3125 63.3125L56.625 0H73.875L49.375 91H35.25L10.6875 0ZM0 0H17.9375L21.375 69.75V91H0V0ZM66.625 0H84.625V91H63.1875V69.75L66.625 0ZM132.625 19.125L115.688 91H92.6875L120.75 0H135.125L132.625 19.125ZM145.875 91L128.938 19.125L126.125 0H140.75L168.875 91H145.875ZM146.562 57.0625V74H107.125V57.0625H146.562ZM197.125 0V91H175.75V0H197.125ZM242.25 0L213.5 46.125L195.812 68.6875L191.75 48.5625L202.375 28.5625L215.938 0H242.25ZM216.5 91L199.875 50L216.562 37.4375L241.75 91H216.5ZM268.5 0V91H247.125V0H268.5ZM313.625 0L284.875 46.125L267.188 68.6875L263.125 48.5625L273.75 28.5625L287.312 0H313.625ZM287.875 91L271.25 50L287.938 37.4375L313.125 91H287.875ZM340.875 0V91H319.562V0H340.875ZM408.125 74.125V91H368.312V74.125H408.125ZM375.75 0V91H354.375V0H375.75ZM402.938 36.125V52.4375H368.312V36.125H402.938ZM408.312 0V16.9375H368.312V0H408.312" fill="#0A0A0A"/>
+                    </svg>
+                </div>
+
+            </div>
+
+            <div class="w-full border-t border-black/10 shrink-0 z-10 bg-[#E5E5E5] flex justify-center">
+                <div class="w-full max-w-[1440px] px-2 py-6 flex justify-between items-center font-medium text-[10px] md:text-xs uppercase tracking-widest text-black overflow-hidden">
+                    <p data-i18n="copyright1" class="whitespace-nowrap truncate mr-4">构建克制而有张力的数字体验。</p>
+                    <p class="whitespace-nowrap shrink-0">SUZHOU.CN &nbsp;&nbsp; 2026 ©</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🌟 Lightbox 放大查看弹窗 -->
+    <div id="lightbox" class="fixed inset-0 z-[200] bg-[#e5e5e5]/95 backdrop-blur-sm hidden justify-center items-center opacity-0 transition-opacity duration-300">
+        <button id="lightbox-close" class="absolute top-6 right-6 md:top-10 md:right-10 text-nammaDark hover:opacity-50 transition-opacity">
+            <svg class="w-8 h-8 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <img id="lightbox-img" src="" class="max-w-[90vw] max-h-[85vh] object-contain shadow-2xl scale-95 transition-transform duration-500 ease-out p-2 md:p-4 bg-white border border-black/10">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+    <script>
+        const translations = {
+            zh: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                menuAbout: "ABOUT ME.",
+                
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "我是MAKKIE.",
+                aboutLabelIntro: "个人简介",
+                aboutValueIntro: "UIUX设计师。专注于情绪系统、AI工作流与WEB3的探索与设计。",
+                aboutLabelExp: "工作经历",
+                exp1Title: "UIUX DESIGNER @ 职屿科技（苏州）有限公司",
+                exp1Time: "2024.10 - 2025.11",
+                exp1Desc: "主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。",
+                exp2Title: "品牌文化专员 @ 远东控股集团有限公司",
+                exp2Time: "2023.07 - 2024.07",
+                exp2Desc: "主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。",
+                exp3Title: "视觉设计实习 @ 科大讯飞股份有限公司",
+                exp3Time: "2022.11 - 2023.01",
+                exp3Desc: "参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。",
+                aboutLabelContact: "个人邮箱",
+
+                dimOverviewLabel: "PROJECT OVERVIEW",
+                dimOverviewTitle: "将线下空间转化为可持续的数字体验。",
+                
+                dimInsightLabel: "CORE INSIGHT",
+                dimInsightTitle: "品牌故事 ≠ 用户想要的价值",
+                dimInsightIntro: "鹿来是苏州一家有四间门店的日料餐厅，老板对每一处细节都有自己的故事——从金涧村运来的石头、每家门店不同的巧思、八年磨一刀的厨师。但用户进店只关心一件事：这里值不值得我停下来。品牌故事本身没有问题。问题是「传输」这个动作。用户不想被教育，但愿意主动发现。",
+                dimInsightLeftTitle: "「甲方视角」",
+                dimInsightLeft1: "精心布置的每一景每一物",
+                dimInsightLeft2: "承载品牌理念的空间叙事",
+                dimInsightLeft3: "希望被看见的匠心细节",
+                dimInsightRightTitle: "「用户真实动机」",
+                dimInsightRight1: "这里好不好玩？",
+                dimInsightRight2: "有没有什么给我的？",
+                dimInsightRight3: "我现在有点无聊，给我一个继续的理由",
+
+                dimDirectionLabel: "DESIGN DIRECTION",
+                dimDirectionTitle: "FROM FLOW TO INTERFACE",
+                dimDirectionIntro: "怎么把线下的一次体验，变成一个数字关系的起点？如何让用户从「被告知」变成「主动发现」？我们的答案是：把信息藏进探索里。不是品牌介绍，而是360场景里可以点击的石头；不是菜单说明，而是板前厨师顺口说的那句话；不是优惠推送，而是用户自己触发的惊喜。",
+                dimDirCard1Title: "01 空间化信息",
+                dimDirCard1Desc1: "品牌细节藏在场景中",
+                dimDirCard1Desc2: "被动呈现 → 主动触发",
+                dimDirCard2Title: "02 双线交互结构",
+                dimDirCard2Desc1: "Echo提问 + NPC回应",
+                dimDirCard2Desc2: "用户感到被理解，而非答题",
+                dimDirCard3Title: "03 行为驱动奖励",
+                dimDirCard3Desc1: "探索触发优惠与成就",
+                dimDirCard3Desc2: "留存动机来自参与感",
+
+                dimCaseTitle: "LuLai Spatial Card",
+                dimCaseSub: "VISUAL PROTOTYPE & DECISIONS",
+                dimDec1Title: "Decision 01 | 重构探索触发逻辑",
+                dimDec1Text: "360场景中设置可点击热区，触发NPC对白与品牌故事片段。用户路径完全自由，无强制引导。",
+                dimDec2Title: "Decision 02 | 角色身份选择",
+                dimDec2Text: "进入陆来前，用户可选择自己的身份——店长、服务员、老板、厨师。身份不同，看见的空间就不同。",
+                dimDec3Title: "Decision 03 | 身份驱动的对话",
+                dimDec3Text: "视觉不同角色触发不同的NPC对话路线与视觉呈现。同一块石头，店长眼里是记忆，厨师眼里是仪式。",
+                dimDec4Title: "Decision 04 | 以探索行为驱动奖励",
+                dimDec4Text: "解锁与NPC交互后自然触发隐藏奖励——优惠券、惊喜菜品、店铺成就。奖励不是入口，而是探索的结果。",
+                
+                dimReflectLabel: "HONEST REFLECTION",
+                dimReflectTitle: "概念版与实际交付的差距",
+                dimVisionTag: "THE VISION / 理想蓝图",
+                dimVisionTitle: "AI 驱动的动态探索",
+                dimVisionText: "根据用户人格标签，AI实时调整NPC对话方式——同一个石头，对「逃离系」用户说沉默，对「好奇系」用户说故事。",
+                dimMvpTag: "CURRENT MVP / 妥协版本",
+                dimMvpCardTitle: "固定文案的现实交付",
+                dimMvpText: "受限于开发周期，NPC对话为写死文本。360场景叠加交互的技术约束，也压缩了可触发点的密度。用户更多时候是观众，而不是参与者。",
+                dimSceneTitle: "场景错位与真正的舞台",
+                dimSceneText1: "我们在最初的设计里植入了大量品牌故事——但实际投放后发现，餐饮用户并不关心石头从哪里运来。线上游逛时长很高，却未能转化为到店行动。",
+                dimSceneText2: "这个失效，反而让我们看清了这套系统真正的舞台：不是餐厅——用户来这里是为了吃饭，探索是附加的。而是美术馆、文旅、开放式空间——在那里，探索本身就是目的，用户踏入物理空间时，「线上熟悉感」与「线下真实感」的碰撞会产生一种奇妙的沉浸体验：Novel Familiarity。这是我第一次意识到，找到正确的场景，比打磨产品本身更先发生。",
+                
+                dimQuote1: "PEOPLE DO NOT STAY FOR STORIES.",
+                dimQuote2: "THEY STAY FOR VALUE.",
+                dimQuote3: "STORIES ONLY MATTER AFTER VALUE IS FELT.",
+                
+                menuHome: "HOME.",
+                menuArchive: "WORK.",
+                menuContact: "CONTACT.",
+                menuSocial: "SOCIALS",
+                menuWork: "WORK.",
+                heroTitle: "SPATIAL CARDS",
+                roleLabel: "ROLE",
+                roleValue: "UX Strategy & UI Design",
+                contextLabel: "CONTEXT",
+                contextValue: "Gamified Exploration",
+                yearLabel: "YEAR",
+                yearValue: "2025",
+                heroOverviewP1: "Spatial Card 平台承载不同品牌的“空间名片”，用户可在其中自由探索、与AI对话、收集人格标签与纪念章。",
+                heroOverviewP2: "我们完成了「鹿来本格料理」与「西交利物浦浦创汇 X³Co-Venture」两张空间卡的设计与开发。西浦空间卡目前仍在持续使用中。",
+                heroOverviewP3: "鹿来是一次更复杂的探索——它让我们真正理解了产品与场景匹配的边界。以下以鹿来为例，完整呈现这次探索的过程与反思。",
+                core1: "UIUX 与 情绪系统",
+                core2: "AI 驱动工作流",
+                core3: "Web3 生态探索",
+                core4: "Vibecoding与一丢丢前端开发",
+                copyright1: "在行动中理解世界。"
+            },
+            en: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                menuAbout: "ABOUT ME.",
+                
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "I'M MAKKIE.",
+                aboutLabelIntro: "INTRO",
+                aboutValueIntro: "UI/UX Designer focusing on emotional systems, AI workflows & Web3.",
+                aboutLabelExp: "EXPERIENCE",
+                exp1Title: "UI/UX DESIGNER @ Zhiyu Technology (Suzhou) Co., Ltd.",
+                exp1Time: "2024.10 - 2025.11",
+                exp1Desc: "Led the product design and visual system creation for the ZhiJian platform MVP, covering the spatial card mechanism, AI Agent modules, and user growth system. Simultaneously handled UI/UX design for XJTLU's panoramic platform and virtual warehousing teaching system (Unreal Engine).",
+                exp2Title: "BRAND CULTURE SPECIALIST @ Far East Holding Group Co., Ltd.",
+                exp2Time: "2023.07 - 2024.07",
+                exp2Desc: "Led the visual coordination of the 15th China New Energy Exhibition Hall, from info architecture to layout, attracting over 500 attendees. Participated in the spatial interaction design extension project for the Far East Smart Energy Science and Technology Museum.",
+                exp3Title: "VISUAL DESIGN INTERN @ iFLYTEK Co., Ltd.",
+                exp3Time: "2022.11 - 2023.01",
+                exp3Desc: "Participated in theme icon design projects for brands like vivo and Huawei, with works successfully launched in their respective brand stores.",
+                aboutLabelContact: "EMAIL",
+
+                dimOverviewLabel: "PROJECT OVERVIEW",
+                dimOverviewTitle: "Transforming physical spaces into sustainable digital experiences.",
+                
+                dimInsightLabel: "CORE INSIGHT",
+                dimInsightTitle: "Brand Stories ≠ What Users Want",
+                dimInsightIntro: "Clients have many stories to tell—stones from a remote village, unique store designs, chefs with a decade of mastery. But users walking in only care about one thing: Is this worth my time? The story itself isn't the problem; it's the 'transmission'. Users don't want to be educated, but they are willing to discover.",
+                dimInsightLeftTitle: "CLIENT'S EGO",
+                dimInsightLeft1: "Every meticulously placed detail",
+                dimInsightLeft2: "Spatial narrative carrying brand philosophy",
+                dimInsightLeft3: "Craftsmanship wanting to be seen",
+                dimInsightRightTitle: "USER'S REALITY",
+                dimInsightRight1: "Is this fun?",
+                dimInsightRight2: "What's in it for me?",
+                dimInsightRight3: "I'm bored, give me a reason to stay",
+
+                dimDirectionLabel: "DESIGN DIRECTION",
+                dimDirectionTitle: "FROM FLOW TO INTERFACE",
+                dimDirectionIntro: "How do we turn a physical visit into the start of a digital relationship? How to shift users from 'being told' to 'actively discovering'? Our answer: hide information within exploration. Not a brand intro, but a clickable stone in a 360° scene; not a menu description, but a casual remark from the chef; not a coupon push, but a surprise triggered by the user.",
+                dimDirCard1Title: "01 Spatialized Info",
+                dimDirCard1Desc1: "Brand details hidden in the scene",
+                dimDirCard1Desc2: "Passive display → Active trigger",
+                dimDirCard2Title: "02 Dual-track Interaction",
+                dimDirCard2Desc1: "Echo asks + NPC responds",
+                dimDirCard2Desc2: "Users feel understood, not tested",
+                dimDirCard3Title: "03 Behavior-driven Rewards",
+                dimDirCard3Desc1: "Exploration triggers perks",
+                dimDirCard3Desc2: "Retention comes from participation",
+
+                dimCaseTitle: "LuLai Spatial Card",
+                dimCaseSub: "VISUAL PROTOTYPE & DECISIONS",
+                dimDec1Title: "Decision 01 | Restructuring Trigger Logic",
+                dimDec1Text: "Setting clickable hotspots in the 360° scene to trigger NPC dialogue and brand story fragments. User paths are completely free without forced guidance.",
+                dimDec2Title: "Decision 02 | Role Identity Selection",
+                dimDec2Text: "Before entering LuLai, users can choose their identity—Manager, Waiter, Boss, or Chef. Different identities reveal different spaces.",
+                dimDec3Title: "Decision 03 | Identity-Driven Dialogue",
+                dimDec3Text: "Different roles trigger distinct NPC dialogue paths and visual presentations. To the Manager, a stone holds memories; to the Chef, it represents ritual.",
+                dimDec4Title: "Decision 04 | Behavior-Driven Rewards",
+                dimDec4Text: "Unlocking interactions naturally triggers hidden rewards—coupons, surprise dishes, store achievements. Rewards are the result of exploration, not the entrance.",
+                
+                dimReflectLabel: "HONEST REFLECTION",
+                dimReflectTitle: "The Gap Between Concept and Delivery",
+                dimVisionTag: "THE VISION",
+                dimVisionTitle: "AI-Driven Dynamic Exploration",
+                dimVisionText: "Based on personality tags, AI dynamically adjusts NPC dialogue—the same stone might yield silence for an 'escapist' user, but a story for a 'curious' one.",
+                dimMvpTag: "CURRENT MVP",
+                dimMvpCardTitle: "The Reality of Fixed Copy",
+                dimMvpText: "Due to timeline constraints, NPC dialogues were hardcoded. Technical limits of 360° interaction also reduced trigger density. Users act more as spectators than participants.",
+                dimSceneTitle: "Misaligned Context, Right Stage",
+                dimSceneText1: "We embedded many brand stories—but found that diners don't care where the stones came from. High online engagement failed to translate into physical visits.",
+                dimSceneText2: "This failure revealed the system's true stage: Not restaurants—where exploration is secondary to eating. But museums, tourism, and open spaces—where exploration IS the purpose. When users enter physical spaces after exploring online, the collision creates 'Novel Familiarity'. Finding the right context happens before polishing the product.",
+                
+                dimQuote1: "PEOPLE DO NOT STAY FOR STORIES.",
+                dimQuote2: "THEY STAY FOR VALUE.",
+                dimQuote3: "STORIES ONLY MATTER AFTER VALUE IS FELT.",
+                
+                menuHome: "HOME.",
+                menuArchive: "WORK.",
+                menuContact: "CONTACT.",
+                menuSocial: "SOCIALS",
+                menuWork: "WORK.",
+                heroTitle: "SPATIAL CARDS",
+                roleLabel: "ROLE",
+                roleValue: "UX Strategy & UI Design",
+                contextLabel: "CONTEXT",
+                contextValue: "Gamified Exploration",
+                yearLabel: "YEAR",
+                yearValue: "2025",
+                heroOverviewP1: "The Spatial Card platform hosts 'spatial cards' for various brands, where users can freely explore, chat with AI, and collect personality tags and badges.",
+                heroOverviewP2: "We completed the design and development for 'LuLai Japanese Cuisine' and 'XJTLU X³Co-Venture'. The XJTLU card is still in continuous use.",
+                heroOverviewP3: "LuLai was a much more complex exploration—it truly helped us understand the boundaries of product-market fit. We use LuLai as an example below to present the full journey and reflections.",
+                core1: "UIUX & Emotional Systems",
+                core2: "AI-Driven Workflows",
+                core3: "Web3 Ecosystems",
+                core4: "Vibecoding & A little bit Front-end",
+                copyright1: "Understanding action through the world." // Just for a bit of variation, though matched meaning
+            }
+        };
+
+        let currentLang = 'zh'; 
+        const langToggleBtns = document.querySelectorAll('.lang-toggle');
+        const i18nElements = document.querySelectorAll('[data-i18n]');
+        const menuToggleBtn = document.getElementById('menu-toggle');
+        const navBar = document.getElementById('main-nav');
+        
+        let menuOpen = false;
+        let aboutOpen = false;
+
+        function updateLanguage(lang) {
+            i18nElements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+            langToggleBtns.forEach(btn => {
+                btn.innerText = lang === 'zh' ? 'EN' : '中文';
+            });
+            if(menuOpen && menuToggleBtn) {
+                menuToggleBtn.innerText = translations[lang]['navClose'];
+            }
+            if (typeof ScrollTrigger !== 'undefined') {
+                setTimeout(() => { ScrollTrigger.refresh(); }, 100);
+            }
+        }
+
+        langToggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = currentLang === 'zh' ? 'en' : 'zh';
+                updateLanguage(currentLang);
+            });
+        });
+        updateLanguage(currentLang);
+
+        const menuOverlay = document.getElementById('menu-overlay');
+        const aboutOverlay = document.getElementById('about-overlay');
+        const aboutToggleBtn = document.getElementById('about-toggle');
+        const aboutCloseBtn = document.getElementById('about-close');
+        const menuLinks = document.querySelectorAll('.menu-link');
+        const menuAboutToggle = document.getElementById('menu-about-toggle');
+        const footerAboutToggle = document.getElementById('footer-about-toggle');
+
+        function toggleMenu() {
+            if(aboutOpen) toggleAbout();
+            menuOpen = !menuOpen;
+            if(menuOpen) {
+                if(typeof gsap !== 'undefined') gsap.to(menuOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                else menuOverlay.style.transform = "translateY(0%)";
+                if(menuToggleBtn) menuToggleBtn.innerText = translations[currentLang]['navClose'];
+                if(typeof window.lenis !== 'undefined') window.lenis.stop(); 
+            } else {
+                if(typeof gsap !== 'undefined') gsap.to(menuOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                else menuOverlay.style.transform = "translateY(-100%)";
+                if(menuToggleBtn) menuToggleBtn.innerText = translations[currentLang]['navMenu'];
+                if(typeof window.lenis !== 'undefined') window.lenis.start(); 
+            }
+        }
+
+        function toggleAbout() {
+            if(menuOpen) toggleMenu();
+            aboutOpen = !aboutOpen;
+            if(aboutOpen) {
+                if(typeof gsap !== 'undefined') {
+                    gsap.to(aboutOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                    gsap.to(navBar, { autoAlpha: 0, y: -20, duration: 0.4, ease: "power2.out" });
+                    gsap.to('#about-close-container', { autoAlpha: 1, duration: 0.4, delay: 0.4 });
+                } else {
+                    aboutOverlay.style.transform = "translateY(0%)";
+                    navBar.style.display = 'none';
+                    document.getElementById('about-close-container').style.opacity = '1';
+                    document.getElementById('about-close-container').style.visibility = 'visible';
+                }
+                if(typeof window.lenis !== 'undefined') window.lenis.stop(); 
+            } else {
+                if(typeof gsap !== 'undefined') {
+                    gsap.to(aboutOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                    gsap.to('#about-close-container', { autoAlpha: 0, duration: 0.4 });
+                    gsap.to(navBar, { autoAlpha: 1, y: 0, duration: 0.4, delay: 0.4, ease: "power2.out" });
+                } else {
+                    aboutOverlay.style.transform = "translateY(-100%)";
+                    navBar.style.display = 'flex';
+                    document.getElementById('about-close-container').style.opacity = '0';
+                    document.getElementById('about-close-container').style.visibility = 'hidden';
+                }
+                if(typeof window.lenis !== 'undefined') window.lenis.start(); 
+            }
+        }
+
+        if(menuToggleBtn) menuToggleBtn.addEventListener('click', toggleMenu);
+        if(aboutToggleBtn) aboutToggleBtn.addEventListener('click', toggleAbout);
+        if(aboutCloseBtn) aboutCloseBtn.addEventListener('click', toggleAbout);
+        if(menuAboutToggle) menuAboutToggle.addEventListener('click', toggleAbout);
+        if(footerAboutToggle) footerAboutToggle.addEventListener('click', toggleAbout);
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('href');
+                if(targetId && targetId.startsWith('#')) {
+                    e.preventDefault();
+                    if(menuOpen) toggleMenu();
+                    setTimeout(() => {
+                        if(typeof window.lenis !== 'undefined') window.lenis.scrollTo(targetId);
+                        else document.querySelector(targetId)?.scrollIntoView({ behavior: 'smooth' });
+                    }, 800); 
+                }
+            });
+        });
+
+        const copyEmailBtns = document.querySelectorAll('.copy-email-btn');
+        copyEmailBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault(); 
+                const email = this.getAttribute('data-email');
+                const textArea = document.createElement("textarea");
+                textArea.value = email;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const textTarget = this.classList.contains('grid') ? this.lastElementChild : this;
+                    const originalText = textTarget.innerText;
+                    textTarget.innerText = currentLang === 'zh' ? "已复制！" : "COPIED!";
+                    setTimeout(() => { textTarget.innerText = originalText; }, 2000);
+                } catch (err) {}
+                document.body.removeChild(textArea);
+            });
+        });
+
+        window.addEventListener('load', () => {
+            if (typeof Lenis !== 'undefined' && typeof gsap !== 'undefined') {
+                window.lenis = new Lenis({
+                    duration: 1.2,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    smooth: true,
+                    wheelMultiplier: 1,
+                });
+                window.lenis.on('scroll', ScrollTrigger.update);
+                gsap.ticker.add((time)=>{ window.lenis.raf(time * 1000) });
+                gsap.ticker.lagSmoothing(0);
+                gsap.registerPlugin(ScrollTrigger);
+
+                const customCursor = document.getElementById('custom-cursor');
+                if (customCursor && window.matchMedia("(pointer: fine)").matches) {
+                    gsap.set(customCursor, {xPercent: -50, yPercent: -50});
+                    let xTo = gsap.quickTo(customCursor, "x", {duration: 0.15, ease: "power3"}),
+                        yTo = gsap.quickTo(customCursor, "y", {duration: 0.15, ease: "power3"});
+
+                    window.addEventListener("mousemove", e => {
+                        xTo(e.clientX);
+                        yTo(e.clientY);
+                    });
+
+                    document.addEventListener('mouseenter', (e) => {
+                        if(e.target && typeof e.target.closest === 'function' && e.target.closest('a, button, .menu-link, #about-close, .group, .spotlight-card')) {
+                            gsap.to(customCursor, {scale: 3, opacity: 0.4, duration: 0.3, ease: "power2.out"});
+                        }
+                    }, true);
+
+                    document.addEventListener('mouseleave', (e) => {
+                        if(e.target && typeof e.target.closest === 'function' && e.target.closest('a, button, .menu-link, #about-close, .group, .spotlight-card')) {
+                            gsap.to(customCursor, {scale: 1, opacity: 1, duration: 0.3, ease: "power2.out"});
+                        }
+                    }, true);
+                }
+
+                // Spotlight Card 鼠标跟随光晕特效逻辑
+                const spotlightCards = document.querySelectorAll('.spotlight-card');
+                spotlightCards.forEach(card => {
+                    card.addEventListener('mousemove', e => {
+                        const rect = card.getBoundingClientRect();
+                        const x = e.clientX - rect.left;
+                        const y = e.clientY - rect.top;
+                        card.style.setProperty('--mouse-x', `${x}px`);
+                        card.style.setProperty('--mouse-y', `${y}px`);
+                    });
+                });
+
+                const heroTitle = document.getElementById('hero-title');
+                if(heroTitle) {
+                    window.addEventListener('mousemove', (e) => {
+                        const x = (e.clientX / window.innerWidth - 0.5) * 40; 
+                        const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                        gsap.to(heroTitle, { x: -x - heroTitle.offsetWidth/2, y: -y - heroTitle.offsetHeight/2, duration: 1.5, ease: 'power2.out' });
+                    });
+                }
+
+                // 视差图片滚动
+                if (document.querySelector(".parallax-img")) {
+                    gsap.to(".parallax-img", {
+                        yPercent: 10, ease: "none",
+                        scrollTrigger: { trigger: ".parallax-img", start: "top top", end: "bottom top", scrub: true }
+                    });
+                }
+
+                gsap.utils.toArray('.reveal-fade').forEach(elem => {
+                    gsap.from(elem, {
+                        scrollTrigger: { trigger: elem, start: "top 90%" },
+                        y: 30, opacity: 0, duration: 1, ease: "power3.out"
+                    });
+                });
+
+                if (document.querySelector(".logo-stretch")) {
+                    gsap.fromTo(".logo-stretch", 
+                        { height: "5vh" }, 
+                        {
+                            scrollTrigger: { trigger: "#section-footer", start: "top top", end: "+=100%", pin: true, scrub: 1 },
+                            height: "85vh", ease: "none"
+                        }
+                    );
+                }
+            } // Close if (typeof Lenis !== 'undefined' ...)
+        }); // Close load event listener
+    </script>
+
+<script>
+    document.querySelectorAll('.award-hover-row').forEach(row => {
+        const preview = row.querySelector('.award-preview');
+        row.addEventListener('mouseenter', () => {
+            preview.style.opacity = '1';
+            preview.style.transform = 'translateY(0)';
+        });
+        row.addEventListener('mouseleave', () => {
+            preview.style.opacity = '0';
+            preview.style.transform = 'translateY(8px)';
+        });
+    });
+</script>
+
+</body>
+</html>

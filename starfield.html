@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="view-transition" content="same-origin">
+    <title>MAKKIE'S STARFIELD | MAKKIE</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon"> 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        nammaBg: '#F2F2F2',
+                        nammaDark: '#0A0A0A',
+                        nammaWarm: '#F5F4F0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F2F2F2;
+            color: #000000;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            body, a, button, .menu-link, .next-trigger, .video-card, .copy-email-btn, #about-close, .group {
+                cursor: none !important;
+            }
+        }
+
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-scrolling iframe { pointer-events: none; }
+
+        ::view-transition-old(hero-starfield),
+        ::view-transition-new(hero-starfield) {
+            animation-duration: 0.9s;
+            animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .nav-blend {
+            mix-blend-mode: difference;
+            color: #ffffff;
+        }
+
+        .video-card:hover .play-btn {
+            transform: scale(1.1);
+            background-color: #000000;
+            color: #ffffff;
+        }
+        .video-card img, .video-card video {
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .video-card:hover img, .video-card:hover video {
+            transform: scale(1.05);
+        }
+
+        /* 隐藏卡片滚动条 */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 🌟 Logo SVG 支持 */
+        .logo-instance svg, .logo-stretch {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Spotlight 光晕卡片特效 */
+        .spotlight-card {
+            position: relative;
+        }
+        .spotlight-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(800px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(255,255,255,0.08), transparent 40%);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-content {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="selection:bg-black selection:text-white font-sans">
+
+    <!-- 自定义光标 -->
+    <div id="custom-cursor" class="fixed top-0 left-0 w-3 h-3 md:w-4 md:h-4 bg-blue-600 rounded-full pointer-events-none z-[100] hidden md:block transition-transform duration-75"></div>
+
+    <!-- 导航栏 (🔴 全局主对齐线：1440px 约束，极限 8px(px-2) 基础边距) -->
+    <nav class="fixed top-6 md:top-10 left-0 w-full z-[70] flex justify-center pointer-events-none nav-blend">
+        <div class="w-full max-w-[1440px] px-2 flex justify-between items-center text-xs tracking-widest uppercase font-medium">
+            <div class="w-1/3 md:w-1/4 text-left pointer-events-auto">
+                <a href="index.html" class="hover:opacity-50 transition-opacity font-bold">MAKKIE</a>
+            </div>
+            <div class="hidden md:block w-1/4 text-left pointer-events-auto">
+                <button class="lang-toggle hover:opacity-50 transition-opacity">EN</button>
+            </div>
+            <div class="w-1/3 md:w-1/4 text-center md:text-right md:pr-12 pointer-events-auto">
+                <button id="menu-toggle" class="hover:opacity-50 transition-opacity" data-i18n="navMenu">MENU</button>
+            </div>
+            <div class="w-1/3 md:w-1/4 text-right pointer-events-auto flex justify-end gap-6">
+                <button class="lang-toggle hover:opacity-50 transition-opacity md:hidden">EN</button>
+                <button id="about-toggle" class="hover:opacity-50 transition-opacity hidden md:inline-block uppercase" data-i18n="navTalk">ABOUT ME!</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 全屏菜单 (🔴 全局 8px 基础边距) -->
+    <div id="menu-overlay" class="fixed inset-0 bg-nammaDark text-white z-[60] flex flex-col justify-between px-2 pt-32 pb-10 transform -translate-y-full will-change-transform">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 h-full content-center max-w-[1440px] mx-auto w-full">
+            <!-- 替换左侧导航部分 -->
+            <div class="md:col-span-6 flex flex-col gap-6 md:gap-10 text-5xl md:text-7xl font-black uppercase tracking-tighter items-start">
+                <a href="index.html" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuHome">HOME.</a>
+                <a href="index.html#section-archive" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuWork">WORK.</a>
+                <button id="menu-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left" data-i18n="menuAbout">ABOUT ME.</button>
+            </div>
+            
+            <!-- 替换右侧社交媒体部分 (已收紧间距) -->
+            <div class="md:col-span-4 md:col-start-9 flex flex-col justify-end text-xs md:text-sm font-medium tracking-widest uppercase gap-4 pb-4">
+                <p class="text-gray-500 border-b border-white/20 pb-4 mb-2" data-i18n="menuSocial">SOCIALS</p>
+                <div class="flex flex-col gap-1">
+                    <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:opacity-50 transition-opacity">TWITTER / X</a>
+                    <a href="#" class="copy-email-btn hover:opacity-50 transition-opacity lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🌟 ABOUT ME 下拉浮层 -->
+    <div id="about-overlay" data-lenis-prevent class="fixed inset-0 bg-[#EAEAEA] text-nammaDark z-[80] flex flex-col transform -translate-y-full will-change-transform overflow-y-auto hide-scrollbar">
+        <div class="sticky top-6 md:top-10 w-full flex justify-end px-6 md:px-10 z-[90] text-xs tracking-widest uppercase font-medium pointer-events-none -mb-10">
+            <button id="about-close" class="hover:opacity-50 transition-opacity text-black pointer-events-auto">CLOSE</button>
+        </div>
+
+        <div class="max-w-[1440px] w-full mx-auto px-6 md:px-10 pt-32 md:pt-40 pb-32">
+            <h2 class="text-[12vw] leading-none font-black uppercase tracking-tighter mb-16 md:mb-32 flex flex-wrap items-center">
+                <span data-i18n="aboutTitle1" class="w-full block mb-2 md:mb-4">HELLO,</span>
+                <span class="inline-block w-[1.4em] h-[0.75em] bg-gray-300 rounded-xl md:rounded-2xl overflow-hidden mr-3 md:mr-4 shrink-0 transform -translate-y-[0.05em]">
+                    <img src="https://media.hey-makkie.cn/videos/MYSELF.gif" alt="Makkie Vibe" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500">
+                </span>
+                <span data-i18n="aboutTitle2">我是MAKKIE.</span>
+            </h2>
+
+            <div class="flex flex-col w-full border-t border-black/10">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelIntro">NAME</div>
+                    <div class="md:col-span-10 w-full">
+                        <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="aboutValueIntro">
+                            UIUX DESIGNER. FOCUSING ON EMOTIONAL SYSTEMS & WEB3.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelExp">EXPERIENCE</div>
+                    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp1Title">UIUX DESIGNER @ 职屿科技（苏州）有限公司</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp1Desc">主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp1Time">2024.10 - 2025.11</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp2Title">品牌文化专员 @ 远东控股集团有限公司</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp2Desc">主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp2Time">2023.07 - 2024.07</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp3Title">视觉设计实习 @ 科大讯飞股份有限公司</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp3Desc">参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp3Time">2022.11 - 2023.01</span>
+                        </div>
+                    </div>
+                </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2">AWARDS</div>
+    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+
+        <!-- 黑客松 -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">Third Prize · HerSolidity Pink Hackathon</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">情绪星域 · Track 1: Life & Co-existence · Powered by Avalanche, Web3Compass</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026.04</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/hackathon-cert.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+        <!-- Founderz -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">AI Skills 4 Women · Class of 2026</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">Founderz Business School × Microsoft · Barcelona, Spain</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/certificate-ai-skills-4-women.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+    </div>
+</div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start md:items-center py-8 md:py-12 border-b border-black/10 group cursor-pointer copy-email-btn" data-email="zhuaizhuaizhang@gmail.com" title="Click to copy">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black" data-i18n="aboutLabelContact">EMAIL</div>
+                    <div class="md:col-span-10 text-3xl md:text-5xl lg:text-6xl font-black lowercase text-black/15 group-hover:text-black transition-colors duration-500" data-i18n="aboutEmailCopy">
+                        zhuaizhuaizhang@gmail.com
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Hero 文字区 -->
+    <section class="relative w-full min-h-[85vh] flex flex-col justify-between px-2 pt-32 pb-10 max-w-[1440px] mx-auto">
+        <div class="flex-1 flex justify-center items-center">
+            <h1 class="text-[18vw] md:text-[15vw] font-black uppercase tracking-tighter leading-none text-nammaDark reveal-text text-center" data-i18n="heroTitle">
+                MAKKIE'S STARFIELD
+            </h1>
+        </div>
+        <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 border-t border-black/10 pt-8 font-medium text-[10px] md:text-xs uppercase tracking-widest reveal-fade">
+            <div class="text-left">
+                <p class="text-gray-500 mb-2" data-i18n="roleLabel">ROLE</p>
+                <p data-i18n="roleValue" class="text-nammaDark">UIUX & Visual Design</p>
+            </div>
+            <div class="text-left md:text-center">
+                <p class="text-gray-500 mb-2" data-i18n="contextLabel">CONTEXT</p>
+                <p data-i18n="contextValue" class="text-nammaDark">Emotional Interfaces</p>
+            </div>
+            <div class="text-left md:text-right">
+                <p class="text-gray-500 mb-2" data-i18n="yearLabel">YEAR</p>
+                <p data-i18n="yearValue" class="text-nammaDark">2026</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Hero Video (🌟 全站唯一绝对满屏，无任何约束) -->
+    <section class="w-full h-[80vh] md:h-screen relative overflow-hidden mb-20 md:mb-32">
+        <video src="https://media.hey-makkie.cn/videos/STARFIELD/introduce.mp4" 
+               autoplay loop muted playsinline 
+               class="absolute inset-0 w-full h-full object-cover parallax-img" 
+               style="view-transition-name: hero-starfield;">
+        </video>
+    </section>
+
+    <!-- 3. 项目概述 -->
+    <section class="relative w-full min-h-[60vh] max-w-[1440px] mx-auto py-20 px-2 flex flex-col justify-between">
+        <div class="flex flex-col md:flex-row justify-between items-start">
+            <h2 class="text-[14vw] md:text-[8.5vw] font-black uppercase tracking-tighter leading-[1] text-nammaDark w-full md:w-[85%] reveal-text" data-i18n="overviewTitle">
+                AI情绪探索工具
+            </h2>
+            <div class="font-medium text-[10px] md:text-xs tracking-widest text-gray-500 mt-6 md:mt-4 reveal-fade">
+                <p data-i18n="yearValue">2026</p>
+            </div>
+        </div>
+        <div class="flex flex-col md:flex-row justify-between items-end mt-32 md:mt-40">
+            <div class="font-medium text-[10px] md:text-xs tracking-widest uppercase text-gray-500 mb-10 md:mb-0 reveal-fade">
+                <p data-i18n="overviewLabel">项目信息</p>
+            </div>
+            <div class="w-full md:w-1/2 lg:w-5/12">
+                <p class="text-xl md:text-2xl text-gray-800 leading-relaxed font-normal reveal-fade" data-i18n="overviewText">
+                    Makkie 的情绪星域通过 AI 引导用户反思，识别隐藏的关系模式。为确保可信性，系统仅将用户行为的哈希值上链，在不暴露任何个人数据的前提下形成不可篡改的情绪觉察证据。记忆可能被扭曲或逃避，但链上印记将持续存在，帮助用户正视真实发生过的经历。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 核心洞察排版 -->
+    <section class="w-full py-32 md:py-48 px-2 bg-nammaBg flex justify-center text-center overflow-hidden">
+        <div class="max-w-[1440px] mx-auto w-full flex flex-col items-center">
+            <p class="font-mono text-[10px] md:text-xs tracking-[0.2em] uppercase text-gray-500 mb-10 md:mb-16 font-medium reveal-fade" data-i18n="insightSub">核心洞察</p>
+            <div class="flex flex-col items-center text-[7vw] md:text-[5vw] font-black uppercase tracking-tight leading-normal w-full text-nammaDark">
+                <div class="overflow-hidden"><span class="block insight-line transform translate-y-full" data-i18n="insightLine1">人们不只是产生情绪</span></div>
+                <div class="overflow-hidden"><span class="block insight-line transform translate-y-full" data-i18n="insightLine2">而是会陷入难以看清的<span class="border-b-[0.06em] border-black pb-1 md:pb-2">「关系模式中」</span></span></div>
+                <div class="overflow-hidden"><span class="block insight-line transform translate-y-full" data-i18n="insightLine3">慢慢地，他们对真实的感知开始<span class="border-b-[0.06em] border-black pb-1 md:pb-2">偏移</span></span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 用户群体卡片切换 -->
+    <section class="w-full max-w-[1440px] mx-auto py-20 pb-32 px-2">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-12 md:mb-16">
+            <div class="md:col-span-4 font-medium text-[10px] md:text-xs uppercase tracking-widest text-gray-500 reveal-fade">
+                <p data-i18n="userLabel">用户画像</p>
+            </div>
+            <div class="md:col-span-8 lg:col-span-7">
+                <h2 class="text-3xl md:text-5xl font-light leading-[1.2] tracking-tight reveal-text text-nammaDark" data-i18n="userTitle">
+                    这是为谁设计的？
+                </h2>
+                <p class="text-lg md:text-xl text-gray-600 leading-relaxed font-normal mt-6 md:mt-8 reveal-fade" data-i18n="userIntro">
+                    本系统专为具备基础情绪觉察能力，但难以准确识别影响其人际关系深层动力机制的用户群体而设计。
+                </p>
+            </div>
+        </div>
+
+        <div class="w-full md:w-3/4 mx-auto relative border border-black/10 bg-white overflow-hidden reveal-fade flex flex-col rounded-2xl">
+            <div class="w-full border-b border-black/10 px-6 py-4 flex justify-between items-center bg-white z-10 relative">
+                <span class="font-mono text-[10px] md:text-xs uppercase tracking-widest text-gray-500" data-i18n="userProfileTag">USER PROFILES</span>
+                <div class="flex gap-2">
+                    <button id="slider-prev" class="w-8 h-8 md:w-10 md:h-10 rounded-full border border-black/20 flex items-center justify-center hover:bg-black hover:text-white transition-colors text-black opacity-30 cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <button id="slider-next" class="w-8 h-8 md:w-10 md:h-10 rounded-full border border-black/20 flex items-center justify-center hover:bg-black hover:text-white transition-colors text-black">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="slider-track" class="flex transition-transform duration-700 ease-[cubic-bezier(0.85,0,0.15,1)] hide-scrollbar">
+                <!-- 卡片 1 -->
+                <div class="w-full flex-shrink-0 flex flex-col md:flex-row">
+                    <div class="w-full md:w-5/12 lg:w-1/2 aspect-square md:aspect-auto md:h-[500px] border-b md:border-b-0 md:border-r border-black/10 overflow-hidden relative">
+                        <img src="https://media.hey-makkie.cn/images/STARFIELD/unable to explain.png" class="absolute inset-0 w-full h-full object-cover object-center" alt="Persona 1">
+                    </div>
+                    <div class="w-full md:w-7/12 lg:w-1/2 p-8 md:p-16 flex flex-col justify-center bg-[#FAFAFA]">
+                        <h3 class="text-3xl md:text-5xl font-black uppercase tracking-tighter mb-2 text-nammaDark" data-i18n="persona1Name">隐性关系损耗</h3>
+                        <p class="font-mono text-[10px] md:text-xs uppercase tracking-widest text-gray-400 mb-8 md:mb-12" data-i18n="persona1Tag">SYMPTOM 01</p>
+                        <p class="text-lg md:text-xl text-gray-800 leading-relaxed font-normal" data-i18n="persona1Desc">
+                            该群体对情绪波动有基本认知，但往往无法合理解释，为何某些特定的互动场景总会引发持续性的精神内耗与未决感。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 卡片 2 -->
+                <div class="w-full flex-shrink-0 flex flex-col md:flex-row">
+                    <div class="w-full md:w-5/12 lg:w-1/2 aspect-square md:aspect-auto md:h-[500px] border-b md:border-b-0 md:border-r border-black/10 overflow-hidden relative">
+                        <img src="https://media.hey-makkie.cn/images/STARFIELD/trying to understand.png" class="absolute inset-0 w-full h-full object-cover object-top" alt="Persona 2">
+                    </div>
+                    <div class="w-full md:w-7/12 lg:w-1/2 p-8 md:p-16 flex flex-col justify-center bg-[#FAFAFA]">
+                        <h3 class="text-3xl md:text-5xl font-black uppercase tracking-tighter mb-2 text-nammaDark" data-i18n="persona2Name">透视底层机制</h3>
+                        <p class="font-mono text-[10px] md:text-xs uppercase tracking-widest text-gray-400 mb-8 md:mb-12" data-i18n="persona2Tag">CORE NEED 02</p>
+                        <p class="text-lg md:text-xl text-gray-800 leading-relaxed font-normal" data-i18n="persona2Desc">
+                            其核心诉求并非进行简单的量化情绪追踪，而是渴望解析表层情绪之下，实际运作的心理动力与底层反馈机制。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🌟 6. 大版幅画册排版区 -->
+    <section class="w-full bg-nammaWarm pt-24 pb-32 md:pb-48 px-2">
+        <div class="max-w-[1440px] mx-auto">
+            
+            <div class="video-header mb-12 md:mb-20 flex flex-col md:flex-row justify-between md:items-end">
+                <div class="overflow-hidden">
+                    <h2 class="block video-text-line transform translate-y-[120%] text-4xl md:text-6xl font-black uppercase tracking-tighter text-nammaDark mb-6 md:mb-0" data-i18n="videoTitle">
+                        交互原型呈现
+                    </h2>
+                </div>
+                <div class="overflow-hidden">
+                    <p class="block video-text-line transform translate-y-[120%] font-medium text-[10px] md:text-xs tracking-widest uppercase text-gray-500" data-i18n="videoLabel">PROTOTYPES</p>
+                </div>
+            </div>
+
+            <div class="w-full md:w-3/4 mx-auto flex flex-col gap-6 md:gap-10">
+                
+                <!-- 块 1：视频 -->
+                <div class="video-card w-full aspect-[16/9] md:aspect-[21/9] bg-black relative overflow-hidden cursor-pointer group reveal-fade flex justify-center items-center rounded-2xl">
+                    <video src="https://media.hey-makkie.cn/videos/STARFIELD/Entering Starfield.mp4" playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-1000"></video>
+                    <div class="play-btn absolute w-16 h-16 md:w-24 md:h-24 bg-white rounded-full flex justify-center items-center text-black transition-all duration-500 z-10 shadow-2xl">
+                        <svg class="w-6 h-6 md:w-8 md:h-8 ml-1 md:ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </div>
+                </div>
+
+                <!-- 块 2：强烈撞色 50/50 对比阵列 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                    <div class="video-card w-full aspect-[4/5] bg-[#3B55E6]/60 relative overflow-hidden cursor-pointer group reveal-fade rounded-2xl">
+                        <img src="https://media.hey-makkie.cn/images/STARFIELD/VintageScreenComputer.webp" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-80">
+                    </div>
+                    <div class="video-card w-full aspect-[4/5] bg-[#B91C3B]/60 relative overflow-hidden cursor-pointer group reveal-fade flex justify-center items-center rounded-2xl">
+                        <video src="https://media.hey-makkie.cn/videos/STARFIELD/token.mp4" playsinline muted class="absolute inset-0 w-full h-full object-cover mix-blend-multiply opacity-50 group-hover:scale-105 transition-transform duration-1000"></video>
+                        <div class="play-btn absolute w-16 h-16 md:w-20 md:h-20 bg-white rounded-full flex justify-center items-center text-black transition-all duration-500 z-10 shadow-lg">
+                            <svg class="w-6 h-6 md:w-8 md:h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 块 3：视频 -->
+                <div class="video-card w-full aspect-[16/9] md:aspect-[21/9] bg-black relative overflow-hidden cursor-pointer group reveal-fade flex justify-center items-center rounded-2xl">
+                    <video src="https://media.hey-makkie.cn/videos/STARFIELD/Imprint Memory.mp4" playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-1000"></video>
+                    <div class="play-btn absolute w-16 h-16 md:w-24 md:h-24 bg-white rounded-full flex justify-center items-center text-black transition-all duration-500 z-10 shadow-2xl">
+                        <svg class="w-6 h-6 md:w-8 md:h-8 ml-1 md:ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </div>
+                </div>
+
+                <!-- 承上启下的文字介绍段落 -->
+                <div class="w-full md:w-8/12 mt-16 md:mt-24 mb-4 md:mb-8 reveal-fade">
+                    <h3 class="text-2xl md:text-4xl font-light tracking-tight text-nammaDark mb-6" data-i18n="protoDescTitle">
+                        AI 对话机制
+                    </h3>
+                    <p class="text-base md:text-lg text-gray-600 leading-relaxed font-normal" data-i18n="protoDescText">
+                        核心情绪在此被精准回显与澄清。系统反馈遵循严密的逻辑结构：情感共鸣 → 机制解析 → 行为引导。结构化的关键词提取，确保了深层探索过程的一致性与绝对稳定。
+                    </p>
+                </div>
+
+                <!-- 块 4：重构为 "1横 + 2竖" 的画册排版 -->
+                <div class="w-full flex flex-col gap-6 md:gap-10 pb-10 md:pb-20">
+                    <!-- 上方：1张全宽横幅 -->
+                    <div class="video-card w-full aspect-[16/9] md:aspect-[21/9] bg-black relative overflow-hidden cursor-pointer group reveal-fade flex justify-center items-center rounded-2xl">
+                        <video src="https://media.hey-makkie.cn/videos/STARFIELD/AI Conversation.mp4" playsinline muted class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-1000"></video>
+                        <div class="play-btn absolute w-16 h-16 md:w-24 md:h-24 bg-white rounded-full flex justify-center items-center text-black transition-all duration-500 z-10 shadow-2xl">
+                            <svg class="w-6 h-6 md:w-8 md:h-8 ml-1 md:ml-2" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                    </div>
+                    
+                    <!-- 下方：2张对半分竖图 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                        <div class="w-full aspect-[3/4] md:aspect-[4/5] bg-[#E5E5E3] relative overflow-hidden reveal-fade rounded-2xl">
+                            <video src="https://media.hey-makkie.cn/videos/STARFIELD/oldcomputer.mp4" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-1000"></video>
+                        </div>
+                        
+                        <!-- 右侧视频 -->
+                        <div class="w-full aspect-[3/4] md:aspect-[4/5] bg-[#CFDAFC] relative overflow-hidden reveal-fade flex justify-center items-center p-6 md:p-12 rounded-2xl">
+                            <video src="https://media.hey-makkie.cn/videos/STARFIELD/process.mp4" autoplay loop muted playsinline class="w-full h-full object-contain hover:scale-105 transition-transform duration-1000"></video>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 🌟 新增区块：用户留存分析 -->
+    <section class="w-full bg-nammaDark py-32 md:py-48 px-2 text-white overflow-hidden">
+        <div class="max-w-[1440px] mx-auto">
+            <div class="flex flex-col items-center text-center mb-20 md:mb-32 reveal-fade">
+                <h2 class="text-3xl md:text-5xl font-light tracking-tight mb-6" data-i18n="retentionTitle">用户为何会回来？</h2>
+                <p class="text-xs md:text-sm text-gray-400 font-medium tracking-widest" data-i18n="retentionSub">从情感验证，到建立信任，再到持续的行为习惯。</p>
+            </div>
+
+            <div class="w-full md:w-3/4 mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 group/spotlight">
+                
+                <!-- 卡片 1 -->
+                <div class="spotlight-card bg-[#111111] border border-white/5 rounded-2xl p-8 md:p-10 reveal-fade overflow-hidden">
+                    <div class="spotlight-content flex flex-col h-full">
+                        <h3 class="text-xl md:text-2xl font-bold mb-6" data-i18n="retentionCard1Title">01 反思循环</h3>
+                        <p class="text-sm md:text-base text-gray-400 leading-relaxed mb-8" data-i18n="retentionCard1Desc">用户回来是为了理解自身的行为模式，而不仅仅是记录碎片瞬间。</p>
+                        <ul class="text-sm md:text-base text-gray-300 space-y-4 mb-12 list-disc pl-5 marker:text-gray-600">
+                            <li data-i18n="retentionCard1Li1">追踪情绪随时间推移的演变</li>
+                            <li data-i18n="retentionCard1Li2">识别关系中反复出现的触发因素</li>
+                            <li data-i18n="retentionCard1Li3">逐步揭示个人的深层行为模式</li>
+                        </ul>
+                        <div class="mt-auto pt-8 border-t border-white/10">
+                            <p class="text-sm text-gray-500 font-medium leading-relaxed" data-i18n="retentionCard1Foot">产品价值从“今天发生了什么”转变为“什么在不断发生在我身上”。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 2 -->
+                <div class="spotlight-card bg-[#111111] border border-white/5 rounded-2xl p-8 md:p-10 reveal-fade overflow-hidden" style="transition-delay: 100ms;">
+                    <div class="spotlight-content flex flex-col h-full">
+                        <h3 class="text-xl md:text-2xl font-bold mb-6" data-i18n="retentionCard2Title">02 隐私与所有权</h3>
+                        <p class="text-sm md:text-base text-gray-400 leading-relaxed mb-8" data-i18n="retentionCard2Desc">用户数据在被记录前，会通过哈希算法进行彻底的匿名化处理。</p>
+                        <ul class="text-sm md:text-base text-gray-300 space-y-4 mb-12 list-disc pl-5 marker:text-gray-600">
+                            <li data-i18n="retentionCard2Li1">链上仅保留行为痕迹，底层的真实情绪内容绝对私密。</li>
+                            <li data-i18n="retentionCard2Li2">用户掌握数据的绝对控制权，兼顾行为透明度与个人隐私的极致保护。</li>
+                        </ul>
+                        <div class="mt-auto pt-8 border-t border-white/10">
+                            <p class="text-sm text-gray-500 font-medium leading-relaxed" data-i18n="retentionCard2Foot">将数据的所有权，彻底归还给情绪的创造者。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 卡片 3 -->
+                <div class="spotlight-card bg-[#111111] border border-white/5 rounded-2xl p-8 md:p-10 reveal-fade overflow-hidden" style="transition-delay: 200ms;">
+                    <div class="spotlight-content flex flex-col h-full">
+                        <h3 class="text-xl md:text-2xl font-bold mb-6" data-i18n="retentionCard3Title">03 行为激励</h3>
+                        <p class="text-sm md:text-base text-gray-400 leading-relaxed mb-8" data-i18n="retentionCard3Desc">让自我反思成为一种被不断强化的正向行为。</p>
+                        <ul class="text-sm md:text-base text-gray-300 space-y-4 mb-12 list-disc pl-5 marker:text-gray-600">
+                            <li data-i18n="retentionCard3Li1">情绪表达自带微小成本，以此鼓励绝对的诚实。</li>
+                            <li data-i18n="retentionCard3Li2">持续的练习会获得反馈奖励，促进长期的参与感。</li>
+                            <li data-i18n="retentionCard3Li3">情绪印记将成长过程转化为永久的数字记录。</li>
+                        </ul>
+                        <div class="mt-auto pt-8 border-t border-white/10">
+                            <p class="text-sm text-gray-500 font-medium leading-relaxed" data-i18n="retentionCard3Foot">系统将无形的自我觉察，转化为有形的、可积累的数字资产。</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 🔴 7. 一点想法 -->
+    <section class="w-full bg-nammaBg pb-32 md:pb-48 pt-16 md:pt-24 px-2 text-black overflow-hidden">
+        <div class="w-full max-w-[1440px] mx-auto px-4 md:px-12">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+                <div class="md:col-span-4 font-medium text-[10px] md:text-xs uppercase tracking-widest text-gray-500 reveal-fade">
+                    <p data-i18n="reflectionLabel">一点想法</p>
+                </div>
+                <div class="md:col-span-8 lg:col-span-7">
+                    
+                    <div class="w-full h-80 md:h-81 mb-16 reveal-fade overflow-hidden">
+                        <img src="https://media.hey-makkie.cn/images/STARFIELD/Behavior Cycle.png" alt="Reflection Graphic" class="w-full h-full object-contain">
+                    </div>
+                    
+                    <div class="w-full border-t border-black/10 pt-10 reveal-fade flex flex-col gap-8">
+                        <p class="text-lg md:text-xl text-gray-600 leading-relaxed font-normal" data-i18n="reflectionText1">
+                            目前的系统依赖于用户的主动表达，但情绪感知不应仅仅依赖于用户的表达能力。
+                        </p>
+                        <p class="text-lg md:text-xl text-gray-600 leading-relaxed font-normal" data-i18n="reflectionText2">
+                            如果能和硬件结合，让AI的数据来源不只是用户本身，而是有第三只眼睛，每天在被动收集用户信息，可能会将降低用户需要阐述、总结、记录的门槛，由AI引导去分解、分析情绪。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🌟 8. 终极版：基于 GSAP Pin 的物理底座 Footer -->
+    <section class="w-full relative bg-[#E5E5E5]" id="section-footer">
+        
+        <div class="w-full h-screen overflow-hidden flex flex-col justify-end bg-[#E5E5E5]" id="footer-content">
+            
+            <div class="w-full max-w-[1440px] mx-auto px-2 flex flex-col justify-end h-full pb-6">
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 z-10 shrink-0 w-full mb-12 mt-24">
+                    
+                    <!-- 仅替换左侧目录与社交部分 -->
+                    <div class="md:col-span-4 flex flex-col gap-12 font-medium text-xs md:text-sm tracking-widest uppercase text-black">
+                        <div class="flex flex-col gap-4 items-start">
+                            <a href="index.html" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuHome">HOME.</a>
+                            <a href="index.html#section-archive" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuWork">WORK.</a>
+                            <button id="footer-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left uppercase" data-i18n="menuAbout">ABOUT ME.</button>
+                        </div>
+                        <div class="flex flex-col gap-1 text-gray-500">
+                            <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:text-black transition-colors w-fit">TWITTER / X</a>
+                            <a href="#" class="copy-email-btn hover:text-black transition-colors text-black w-fit lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：核心能力 -->
+                    <div class="md:col-span-4 md:col-start-9 flex md:justify-end font-medium text-xs md:text-sm tracking-wider uppercase text-black">
+                        <ul class="space-y-6">
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core1">UIUX 与 情绪系统</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core2">AI 驱动工作流</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core3">Web3 生态探索</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core4">Vibecoding 与 前端开发</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- 🔴 SVG 区块 -->
+                <div class="w-full shrink-0 flex flex-col justify-end z-0">
+                    <svg class="logo-stretch w-full block origin-bottom" style="height: 5vh;" viewBox="0 0 409 91" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10.6875 0H28L42.3125 63.3125L56.625 0H73.875L49.375 91H35.25L10.6875 0ZM0 0H17.9375L21.375 69.75V91H0V0ZM66.625 0H84.625V91H63.1875V69.75L66.625 0ZM132.625 19.125L115.688 91H92.6875L120.75 0H135.125L132.625 19.125ZM145.875 91L128.938 19.125L126.125 0H140.75L168.875 91H145.875ZM146.562 57.0625V74H107.125V57.0625H146.562ZM197.125 0V91H175.75V0H197.125ZM242.25 0L213.5 46.125L195.812 68.6875L191.75 48.5625L202.375 28.5625L215.938 0H242.25ZM216.5 91L199.875 50L216.562 37.4375L241.75 91H216.5ZM268.5 0V91H247.125V0H268.5ZM313.625 0L284.875 46.125L267.188 68.6875L263.125 48.5625L273.75 28.5625L287.312 0H313.625ZM287.875 91L271.25 50L287.938 37.4375L313.125 91H287.875ZM340.875 0V91H319.562V0H340.875ZM408.125 74.125V91H368.312V74.125H408.125ZM375.75 0V91H354.375V0H375.75ZM402.938 36.125V52.4375H368.312V36.125H402.938ZM408.312 0V16.9375H368.312V0H408.312" fill="#0A0A0A"/>
+                    </svg>
+                </div>
+
+            </div>
+
+            <!-- 版权栏 -->
+            <div class="w-full border-t border-black/10 shrink-0 z-10 bg-[#E5E5E5] flex justify-center">
+                <div class="w-full max-w-[1440px] px-2 py-6 flex justify-between items-center font-medium text-[10px] md:text-xs uppercase tracking-widest text-black overflow-hidden">
+                    <p data-i18n="copyright1" class="whitespace-nowrap truncate mr-4">构建克制而有张力的数字体验。</p>
+                    <p class="whitespace-nowrap shrink-0">SUZHOU, CN&nbsp;&nbsp; 2026 ©</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+    <script>
+        const translations = {
+            zh: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                heroTitle: "MAKKIE'S STARFIELD",
+                roleLabel: "ROLE",
+                roleValue: "产品设计 | UIUX设计 | 概念构建",
+                contextLabel: "CONTEXT",
+                contextValue: "情绪探索",
+                yearLabel: "YEAR",
+                yearValue: "2026",
+                overviewLabel: "项目信息",
+                overviewTitle: "AI情绪探索工具",
+                overviewText: "Makkie 的情绪星域通过 AI 引导用户反思，识别隐藏的关系模式。为确保可信性，系统仅将用户行为的哈希值上链，在不暴露任何个人数据的前提下形成不可篡改的情绪觉察证据。记忆可能被扭曲或逃避，但链上印记将持续存在，帮助用户正视真实发生过的经历。",
+                insightSub: "核心洞察",
+                insightLine1: "人们不只是产生情绪",
+                insightLine2: "而是会陷入难以看清的<span class='border-b-[0.06em] border-black pb-1 md:pb-2'>「关系模式中」</span>",
+                insightLine3: "慢慢地，他们对真实的感知开始<span class='border-b-[0.06em] border-black pb-1 md:pb-2'>偏移</span>",
+                
+                userLabel: "用户画像",
+                userTitle: "这是为谁设计的？",
+                userIntro: "本系统专为具备基础情绪觉察能力，但难以准确识别影响其人际关系深层动力机制的用户群体而设计。",
+                userProfileTag: "USER PROFILES",
+                persona1Name: "隐性关系损耗",
+                persona1Tag: "SYMPTOM 01",
+                persona1Desc: "该群体对情绪波动有基本认知，但往往无法合理解释，为何某些特定的互动场景总会引发持续性的精神内耗与未决感。",
+                persona2Name: "透视底层机制",
+                persona2Tag: "CORE NEED 02",
+                persona2Desc: "其核心诉求并非进行简单的量化情绪追踪，而是渴望解析表层情绪之下，实际运作的心理动力与底层反馈机制。",
+
+                videoTitle: "交互原型呈现",
+                videoLabel: "PROTOTYPES",
+                
+                protoDescTitle: "AI 对话机制",
+                protoDescText: "核心情绪在此被精准回显与澄清。系统反馈遵循严密的逻辑结构：情感共鸣 → 机制解析 → 行为引导。结构化的关键词提取，确保了深层探索过程的一致性与绝对稳定。",
+
+                retentionTitle: "用户为何会回来？",
+                retentionSub: "从情感验证，到建立信任，再到持续的行为习惯。",
+                retentionCard1Title: "01 反思循环",
+                retentionCard1Desc: "用户回来是为了理解自身的行为模式，而不仅仅是记录碎片瞬间。",
+                retentionCard1Li1: "追踪情绪随时间推移的演变",
+                retentionCard1Li2: "识别关系中反复出现的触发因素",
+                retentionCard1Li3: "逐步揭示个人的深层行为模式",
+                retentionCard1Foot: "产品价值从“今天发生了什么”转变为“什么在不断发生在我身上”。",
+                
+                retentionCard2Title: "02 隐私与所有权",
+                retentionCard2Desc: "用户数据在被记录前，会通过哈希算法进行彻底的匿名化处理。",
+                retentionCard2Li1: "链上仅保留行为痕迹，底层的真实情绪内容绝对私密。",
+                retentionCard2Li2: "用户掌握数据的绝对控制权，兼顾行为透明度与个人隐私的极致保护。",
+                retentionCard2Foot: "将数据的所有权，彻底归还给情绪的创造者。",
+                
+                retentionCard3Title: "03 行为激励",
+                retentionCard3Desc: "让自我反思成为一种被不断强化的正向行为。",
+                retentionCard3Li1: "情绪表达自带微小成本，以此鼓励绝对的诚实。",
+                retentionCard3Li2: "持续的练习会获得反馈奖励，促进长期的参与感。",
+                retentionCard3Li3: "情绪印记将成长过程转化为永久的数字记录。",
+                retentionCard3Foot: "系统将无形的自我觉察，转化为有形的、可积累的数字资产。",
+
+                reflectionLabel: "一点想法",
+                reflectionText1: "目前的系统依赖于用户的主动表达，但情绪感知不应仅仅依赖于用户的表达能力。",
+                reflectionText2: "如果能和硬件结合，让AI的数据来源不只是用户本身，而是有第三只眼睛，每天在被动收集用户信息，可能会将降低用户需要阐述、总结、记录的门槛，由AI引导去分解、分析情绪。",
+
+                menuHome: "HOME.",
+                menuContact: "CONTACT.",
+                menuWork: "WORK.",
+                menuAbout: "ABOUT ME.",
+                menuSocial: "SOCIALS",
+                core1: "UIUX 与 情绪系统",
+                core2: "AI 驱动工作流",
+                core3: "Web3 生态探索",
+                core4: "Vibecoding 与 一丢丢前端开发",
+                copyright1: "在行动中理解世界。",
+
+                /* 新增简历翻译 (修改为最新 3 段经历) */
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "我是MAKKIE.",
+                aboutLabelIntro: "个人简介",
+                aboutValueIntro: "UIUX设计师。专注于情绪系统、AI工作流与WEB3的探索与设计。",
+                aboutLabelExp: "工作经历",
+                
+                exp1Title: "UIUX DESIGNER @ 职屿科技（苏州）有限公司",
+                exp1Time: "2024.10 - 2025.11",
+                exp1Desc: "主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。",
+                
+                exp2Title: "品牌文化专员 @ 远东控股集团有限公司",
+                exp2Time: "2023.07 - 2024.07",
+                exp2Desc: "主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。",
+                
+                exp3Title: "视觉设计实习 @ 科大讯飞股份有限公司",
+                exp3Time: "2022.11 - 2023.01",
+                exp3Desc: "参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。",
+                
+                aboutLabelContact: "个人邮箱",
+                aboutEmailCopy: "zhuaizhuaizhang@gmail.com"
+            },
+            en: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                heroTitle: "MAKKIE'S STARFIELD",
+                roleLabel: "ROLE",
+                roleValue: "Product Design | UIUX Design | Concept Building",
+                contextLabel: "CONTEXT",
+                contextValue: "Emotional Explore",
+                yearLabel: "YEAR",
+                yearValue: "2026",
+                overviewLabel: "PROJECT INFOS",
+                overviewTitle: "AI Emotional Exploration Tool.",
+                overviewText: "Makkie’s Starfield uses AI to help users recognize hidden relationship patterns through guided reflection. To ensure trust, only cryptographic hashes of user actions are recorded on-chain, creating tamper-proof evidence of emotional awareness without exposing any personal data. While memories can shift or be denied, these on-chain imprints remain permanent—allowing users to acknowledge experiences as they truly happened.",
+                insightSub: "CORE INSIGHT",
+                insightLine1: "PEOPLE DON’T JUST FEEL EMOTIONS",
+                insightLine2: "BUT FALL INTO <span class='border-b-[0.06em] border-black pb-1 md:pb-2'>'RELATIONSHIP PATTERNS'</span>",
+                insightLine3: "OVER TIME <span class='border-b-[0.06em] border-black pb-1 md:pb-2'>THEIR SENSE OF REALITY SHIFTS.</span>",
+                
+                userLabel: "TARGET AUDIENCE",
+                userTitle: "WHO IS THIS FOR?",
+                userIntro: "This tool is designed for individuals with a certain level of emotional awareness, yet who struggle to identify the underlying dynamics that shape their relationships.",
+                userProfileTag: "USER PROFILES",
+                persona1Name: "UNRESOLVED DYNAMICS",
+                persona1Tag: "SYMPTOM 01",
+                persona1Desc: "They are not unfamiliar with emotional fluctuations, but often find themselves unable to explain why certain interactions feel draining or unresolved.",
+                persona2Name: "BENEATH THE SURFACE",
+                persona2Tag: "CORE NEED 02",
+                persona2Desc: "They are not trying to track emotions—they are trying to understand what is actually happening beneath them.",
+
+                videoTitle: "INTERACTION PROTOTYPES",
+                videoLabel: "PROTOTYPES",
+
+                protoDescTitle: "AI Conversation",
+                protoDescText: "Key emotions are echoed and clarified. Responses are structured: resonance → mechanism → guidance. Keywords ensure consistency and stability.",
+
+                retentionTitle: "WHY USERS RETURN?",
+                retentionSub: "FROM VALIDATION, TO TRUST, TO SUSTAINED BEHAVIOR.",
+                retentionCard1Title: "01 REFLECTION LOOP",
+                retentionCard1Desc: "Users return to understand patterns, not just record moments.",
+                retentionCard1Li1: "Track emotional changes over time",
+                retentionCard1Li2: "Recognize repeated triggers within relationships",
+                retentionCard1Li3: "Gradually uncover personal behavioral patterns",
+                retentionCard1Foot: "The product shifts from “what happened today” to “what keeps happening to me”.",
+                
+                retentionCard2Title: "02 PRIVACY & OWNERSHIP",
+                retentionCard2Desc: "User data is anonymized through hashing before being recorded.",
+                retentionCard2Li1: "Only behavioral traces are visible on-chain, while the underlying content remains private.",
+                retentionCard2Li2: "Users retain control over their data, ensuring both transparency of activity and protection of personal information.",
+                retentionCard2Foot: "Returning data ownership entirely to the creator of the emotions.",
+                
+                retentionCard3Title: "03 BEHAVIORAL INCENTIVE",
+                retentionCard3Desc: "Reflection becomes a reinforced behavior.",
+                retentionCard3Li1: "Expression carries a small cost, encouraging honesty",
+                retentionCard3Li2: "Practice is rewarded, promoting continued engagement",
+                retentionCard3Li3: "Imprints preserve growth as lasting records",
+                retentionCard3Foot: "The system turns awareness into something accumulatable.",
+
+                reflectionLabel: "A FEW THOUGHTS",
+                reflectionText1: "Current systems rely on users' active expression, but emotion perception should not depend solely on users' expressive abilities.",
+                reflectionText2: "If AI could be integrated with hardware, allowing its data sources to extend beyond users themselves—essentially having a third eye passively collecting user information daily—it might lower the barrier for users to articulate, summarize, and record emotions, allowing AI to guide the breakdown and analysis of those emotions.",
+
+                menuHome: "HOME.",
+                menuContact: "CONTACT.",
+                menuWork: "WORK.",
+                menuAbout: "ABOUT ME.",
+                menuSocial: "SOCIALS",
+                core1: "UIUX & Emotional Systems",
+                core2: "AI-Driven Workflows",
+                core3: "Web3 Ecosystems",
+                core4: "Vibecoding & a little bit Front-end",
+                copyright1: "Understanding the world through action.",
+
+                /* 新增简历翻译 (修改为最新 3 段经历) */
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "I'M MAKKIE.",
+                aboutLabelIntro: "INTRO",
+                aboutValueIntro: "UIUX DESIGNER. FOCUSING ON EMOTIONAL SYSTEMS & WEB3.",
+                aboutLabelExp: "EXPERIENCE",
+                
+                exp1Title: "UI/UX DESIGNER @ ZHIYU TECH CO., LTD.",
+                exp1Time: "OCT 2024 - NOV 2025",
+                exp1Desc: "Led product design and visual system setup for the Zhijian Platform MVP, covering spatial card mechanics, AI Agent modules, and user growth systems. Concurrently managed UI/UX design for XJTLU's panorama platform and Unreal Engine virtual warehousing teaching system.",
+                
+                exp2Title: "BRAND CULTURE SPECIALIST @ FAR EAST HOLDING CO., LTD.",
+                exp2Time: "JUL 2023 - JUL 2024",
+                exp2Desc: "Directed visual coordination for the 15th China New Energy Pavilion, from information structuring to layout design, attracting over 500 attendees. Participated in interactive spatial design extensions for the Far East Smart Energy Science Museum.",
+                
+                exp3Title: "VISUAL DESIGN INTERN @ IFLYTEK CO., LTD.",
+                exp3Time: "NOV 2022 - JAN 2023",
+                exp3Desc: "Contributed to theme icon design projects for brands like vivo and Huawei, with final works successfully published on brand app stores.",
+                
+                aboutLabelContact: "EMAIL",
+                aboutEmailCopy: "zhuaizhuaizhang@gmail.com"
+            }
+        };
+
+        let currentLang = 'zh'; 
+        const langToggleBtns = document.querySelectorAll('.lang-toggle');
+        const i18nElements = document.querySelectorAll('[data-i18n]');
+        const menuToggleBtn = document.getElementById('menu-toggle');
+        let menuOpen = false;
+
+        function updateLanguage(lang) {
+            i18nElements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+            langToggleBtns.forEach(btn => { btn.innerText = lang === 'zh' ? 'EN' : '中文'; });
+            if(menuOpen) menuToggleBtn.innerText = translations[lang]['navClose'];
+            
+            // 同步恢复已复制的英文状态
+            const emailCopyBtns = document.querySelectorAll('.copy-email-btn[data-i18n="aboutEmailCopy"]');
+            emailCopyBtns.forEach(btn => {
+                if (btn.innerText === '已复制' || btn.innerText === 'COPIED!') {
+                    btn.innerText = translations[lang]['aboutEmailCopy'];
+                }
+            });
+
+            setTimeout(() => { ScrollTrigger.refresh(); }, 100);
+        }
+
+        langToggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = currentLang === 'zh' ? 'en' : 'zh';
+                updateLanguage(currentLang);
+            });
+        });
+
+        updateLanguage(currentLang);
+
+        const menuOverlay = document.getElementById('menu-overlay');
+        const menuLinks = document.querySelectorAll('.menu-link');
+
+        // ==== About / Resume Toggle Logic ====
+        const aboutOverlay = document.getElementById('about-overlay');
+        const aboutToggleBtn = document.getElementById('about-toggle');
+        const aboutCloseBtn = document.getElementById('about-close');
+        const menuAboutToggleBtn = document.getElementById('menu-about-toggle');
+        const footerAboutToggleBtn = document.getElementById('footer-about-toggle');
+        let aboutOpen = false;
+
+        function toggleAbout() {
+            if(menuOpen) {
+                toggleMenu(); // 智能判断：先收起黑底菜单
+                setTimeout(() => {
+                    aboutOpen = true;
+                    gsap.to(aboutOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                    if(typeof lenis !== 'undefined') lenis.stop();
+                }, 400); // 稍微延迟，等菜单退去再拉下简历，绝不重叠
+                return; 
+            }
+            aboutOpen = !aboutOpen;
+            if(aboutOpen) {
+                gsap.to(aboutOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                if(typeof lenis !== 'undefined') lenis.stop();
+            } else {
+                gsap.to(aboutOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                if(typeof lenis !== 'undefined') lenis.start();
+            }
+        }
+
+        if(aboutToggleBtn) aboutToggleBtn.addEventListener('click', toggleAbout);
+        if(aboutCloseBtn) aboutCloseBtn.addEventListener('click', toggleAbout);
+        if(menuAboutToggleBtn) menuAboutToggleBtn.addEventListener('click', toggleAbout);
+        if(footerAboutToggleBtn) footerAboutToggleBtn.addEventListener('click', toggleAbout);
+
+
+        function toggleMenu() {
+            if(aboutOpen) return; // 🌟 加上这行：如果简历开着，不执行打开菜单
+            menuOpen = !menuOpen;
+            if(menuOpen) {
+                gsap.to(menuOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                if(menuToggleBtn) menuToggleBtn.innerText = translations[currentLang]['navClose'];
+                if(typeof lenis !== 'undefined') lenis.stop(); 
+            } else {
+                gsap.to(menuOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                if(menuToggleBtn) menuToggleBtn.innerText = translations[currentLang]['navMenu'];
+                if(typeof lenis !== 'undefined') lenis.start(); 
+            }
+        }
+
+        if(menuToggleBtn) {
+            menuToggleBtn.addEventListener('click', toggleMenu);
+        }
+
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true,
+            wheelMultiplier: 1,
+        });
+
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time)=>{ lenis.raf(time * 1000) });
+        gsap.ticker.lagSmoothing(0);
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        const customCursor = document.getElementById('custom-cursor');
+        if (customCursor && window.matchMedia("(pointer: fine)").matches) {
+            gsap.set(customCursor, {xPercent: -50, yPercent: -50});
+            let xTo = gsap.quickTo(customCursor, "x", {duration: 0.15, ease: "power3"}),
+                yTo = gsap.quickTo(customCursor, "y", {duration: 0.15, ease: "power3"});
+
+            window.addEventListener("mousemove", e => {
+                xTo(e.clientX);
+                yTo(e.clientY);
+            });
+
+            // 🌟 CSS Hover targets 扩大加入 menu / footer 的 ABOUT ME 按钮
+            const hoverTargets = document.querySelectorAll('a, button, .menu-link, .next-trigger, .video-card, #slider-prev, #slider-next, .copy-email-btn, #about-close, .group, #menu-about-toggle, #footer-about-toggle');
+            hoverTargets.forEach(target => {
+                target.addEventListener('mouseenter', () => {
+                    gsap.to(customCursor, {scale: 3, opacity: 0.4, duration: 0.3, ease: "power2.out"});
+                });
+                target.addEventListener('mouseleave', () => {
+                    gsap.to(customCursor, {scale: 1, opacity: 1, duration: 0.3, ease: "power2.out"});
+                });
+            });
+        }
+
+        const track = document.getElementById('slider-track');
+        const btnPrev = document.getElementById('slider-prev');
+        const btnNext = document.getElementById('slider-next');
+        
+        if (track && btnPrev && btnNext) {
+            let currentSlide = 0;
+            const totalSlides = track.children.length;
+
+            function updateSlider() {
+                track.style.transform = `translateX(-${currentSlide * 100}%)`;
+                if(currentSlide === 0) {
+                    btnPrev.classList.add('opacity-30', 'cursor-not-allowed');
+                    btnPrev.classList.remove('hover:bg-black', 'hover:text-white');
+                } else {
+                    btnPrev.classList.remove('opacity-30', 'cursor-not-allowed');
+                    btnPrev.classList.add('hover:bg-black', 'hover:text-white');
+                }
+                if(currentSlide === totalSlides - 1) {
+                    btnNext.classList.add('opacity-30', 'cursor-not-allowed');
+                    btnNext.classList.remove('hover:bg-black', 'hover:text-white');
+                } else {
+                    btnNext.classList.remove('opacity-30', 'cursor-not-allowed');
+                    btnNext.classList.add('hover:bg-black', 'hover:text-white');
+                }
+            }
+
+            btnPrev.addEventListener('click', () => {
+                if(currentSlide > 0) {
+                    currentSlide--;
+                    updateSlider();
+                }
+            });
+
+            btnNext.addEventListener('click', () => {
+                if(currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateSlider();
+                }
+            });
+        }
+
+        // --- 页面进场与元素动效 ---
+        gsap.utils.toArray('.reveal-fade').forEach(elem => {
+            gsap.from(elem, {
+                scrollTrigger: { trigger: elem, start: "top 90%" },
+                y: 30, opacity: 0, duration: 1, ease: "power3.out"
+            });
+        });
+
+        if (document.querySelector(".insight-line")) {
+            const insightTimeline = gsap.timeline({
+                scrollTrigger: { trigger: ".insight-line", start: "top 80%" }
+            });
+            gsap.set(".insight-line", { y: "120%" });
+            insightTimeline.to(".insight-line", { 
+                y: "0%", duration: 1.2, stagger: 0.1, ease: "expo.out" 
+            });
+        }
+
+        gsap.utils.toArray('.video-header, .video-item').forEach(container => {
+            const lines = container.querySelectorAll('.video-text-line');
+            if(lines.length > 0) {
+                gsap.to(lines, {
+                    y: "0%", 
+                    duration: 1.2, 
+                    stagger: 0.15,
+                    ease: "expo.out",
+                    scrollTrigger: { 
+                        trigger: container, 
+                        start: "top 85%" 
+                    }
+                });
+            }
+        });
+
+        // 🌟 所有带有播放按钮的视频点击交互逻辑
+        const videoCardsWithPlay = document.querySelectorAll('.video-card');
+        videoCardsWithPlay.forEach(card => {
+            const video = card.querySelector('video');
+            const playBtn = card.querySelector('.play-btn');
+
+            if (video && playBtn) {
+                const dimClass = video.classList.contains('opacity-50') ? 'opacity-50' : 'opacity-80';
+
+                video.addEventListener('ended', () => {
+                    playBtn.classList.remove('opacity-0', 'scale-[1.5]', 'pointer-events-none');
+                    video.classList.add(dimClass);
+                    video.currentTime = 0;
+                });
+
+                card.addEventListener('click', () => {
+                    if (video.paused) {
+                        video.play();
+                        playBtn.classList.add('opacity-0', 'scale-[1.5]', 'pointer-events-none');
+                        video.classList.remove(dimClass);
+                    } else {
+                        video.pause();
+                        playBtn.classList.remove('opacity-0', 'scale-[1.5]', 'pointer-events-none');
+                        video.classList.add(dimClass);
+                    }
+                });
+            }
+        });
+
+        // 🌟 Spotlight Card 鼠标跟随光晕特效逻辑
+        const spotlightCards = document.querySelectorAll('.spotlight-card');
+        spotlightCards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        if (document.querySelector(".parallax-img")) {
+            gsap.to(".parallax-img", {
+                yPercent: 10, ease: "none",
+                scrollTrigger: { trigger: ".parallax-img", start: "top top", end: "bottom top", scrub: true }
+            });
+        }
+
+        // 🌟 物理锁定 Footer Logo 动效 
+        if (document.querySelector(".logo-stretch")) {
+            gsap.fromTo(".logo-stretch", 
+                { height: "5vh" }, 
+                {
+                    scrollTrigger: {
+                        trigger: "#section-footer", 
+                        start: "top top", 
+                        end: "+=100%", 
+                        pin: true,     
+                        scrub: 1 
+                    },
+                    height: "85vh", 
+                    ease: "none"
+                }
+            );
+        }
+
+        // 🌟 沉浸式无跳转：双语智能判断点击复制邮箱逻辑 (增加对简历里面邮箱的监听)
+        const copyEmailBtns = document.querySelectorAll('.copy-email-btn, .email-copy');
+        copyEmailBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault(); 
+                
+                // 查找当前元素内部负责展示邮箱的DOM
+                let targetTextNode = btn;
+                const innerTarget = btn.querySelector('[data-i18n="aboutEmailCopy"]');
+                if (innerTarget) {
+                    targetTextNode = innerTarget;
+                }
+
+                const originalText = targetTextNode.innerText;
+                const i18nKey = targetTextNode.getAttribute('data-i18n') || btn.getAttribute('data-i18n');
+                const email = "zhuaizhuaizhang@gmail.com";
+
+                // 创建临时文本域并复制
+                const textArea = document.createElement("textarea");
+                textArea.value = email;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    // 智能判断当前语言弹出提示
+                    targetTextNode.innerText = currentLang === 'zh' ? '已复制' : 'COPIED!';
+                } catch (err) {
+                    console.error('复制失败', err);
+                }
+                document.body.removeChild(textArea);
+
+                // 2秒后丝滑恢复原状，双语安全复位
+                setTimeout(() => {
+                    if (i18nKey && translations[currentLang][i18nKey]) {
+                        targetTextNode.innerHTML = translations[currentLang][i18nKey];
+                    } else {
+                        targetTextNode.innerText = originalText;
+                    }
+                }, 2000);
+            });
+        });
+
+    </script>
+
+<script>
+    document.querySelectorAll('.award-hover-row').forEach(row => {
+        const preview = row.querySelector('.award-preview');
+        row.addEventListener('mouseenter', () => {
+            preview.style.opacity = '1';
+            preview.style.transform = 'translateY(0)';
+        });
+        row.addEventListener('mouseleave', () => {
+            preview.style.opacity = '0';
+            preview.style.transform = 'translateY(8px)';
+        });
+    });
+</script>
+
+</body>
+</html>

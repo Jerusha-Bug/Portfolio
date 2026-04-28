@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="view-transition" content="same-origin">
+    <title>MAKKIE | EMOTIONAL ATLAS</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon"> 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        window.tailwind = window.tailwind || {};
+        window.tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        nammaBg: '#F2F2F2',
+                        nammaDark: '#0A0A0A',
+                        nammaWarm: '#F5F4F0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F2F2F2;
+            color: #000000;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            body, a, button, .menu-link, .next-trigger, .video-card, .accord-item, #about-close, .group {
+                cursor: none !important;
+            }
+        }
+
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-scrolling iframe { pointer-events: none; }
+
+        /* 转场动画声明：确保主页点进来时无缝放大 */
+        ::view-transition-old(hero-atlas),
+        ::view-transition-new(hero-atlas) {
+            animation-duration: 0.9s;
+            animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .nav-blend {
+            mix-blend-mode: difference;
+            color: #ffffff;
+        }
+
+        /* 隐藏卡片横向滚动条，但保留滚动功能 */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 🌟 Logo SVG 支持 */
+        .logo-instance svg, .logo-stretch {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 🌟 10张图的手风琴画廊 */
+        .accord-item {
+            width: 36px;
+            min-width: 36px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .accord-item.active {
+            width: 262px;
+            min-width: 262px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+        }
+        .accord-title {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+            bottom: auto;
+            white-space: nowrap; 
+        }
+        .accord-item.active .accord-title {
+            top: auto;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) rotate(0deg);
+        }
+
+        @media (min-width: 768px) {
+            .accord-item { width: auto; min-width: 50px; flex: 1 1 0%; max-width: none; }
+            .accord-item.active { width: 450px; min-width: 450px; max-width: 450px; flex: 0 0 450px; } 
+            .accord-item.active .accord-title { bottom: 32px; }
+        }
+    </style>
+</head>
+<body class="selection:bg-black selection:text-white font-sans">
+
+    <!-- 自定义光标 (移除了冲突的 transition-transform，去掉了 md:block 默认完全隐藏) -->
+    <div id="custom-cursor" class="fixed top-0 left-0 w-3 h-3 md:w-4 md:h-4 bg-blue-600 rounded-full pointer-events-none z-[100] hidden"></div>
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-6 md:top-10 left-0 w-full z-[70] flex justify-center pointer-events-none nav-blend">
+        <div class="w-full max-w-[1440px] px-2 flex justify-between items-center text-xs tracking-widest uppercase font-medium">
+            <div class="w-1/3 md:w-1/4 text-left pointer-events-auto">
+                <a href="index.html" class="hover:opacity-50 transition-opacity font-bold">MAKKIE</a>
+            </div>
+            <div class="hidden md:block w-1/4 text-left pointer-events-auto">
+                <button class="lang-toggle hover:opacity-50 transition-opacity">EN</button>
+            </div>
+            <div class="w-1/3 md:w-1/4 text-center md:text-right md:pr-12 pointer-events-auto">
+                <button id="menu-toggle" class="hover:opacity-50 transition-opacity" data-i18n="navMenu">MENU</button>
+            </div>
+            <!-- 替换右上角导航按钮 -->
+            <div class="w-1/3 md:w-1/4 text-right pointer-events-auto flex justify-end gap-6">
+                <button class="lang-toggle hover:opacity-50 transition-opacity md:hidden">EN</button>
+                <button id="about-toggle" class="hover:opacity-50 transition-opacity hidden md:inline-block uppercase" data-i18n="navTalk">ABOUT ME!</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 全屏菜单 -->
+    <div id="menu-overlay" class="fixed inset-0 bg-nammaDark text-white z-[60] flex flex-col justify-between px-2 pt-32 pb-10 transform -translate-y-full will-change-transform">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 h-full content-center max-w-[1440px] mx-auto w-full">
+            <!-- 替换左侧导航部分 -->
+            <div class="md:col-span-6 flex flex-col gap-6 md:gap-10 text-5xl md:text-7xl font-black uppercase tracking-tighter items-start">
+                <a href="index.html" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuHome">HOME.</a>
+                <a href="index.html#section-archive" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuWork">WORK.</a>
+                <button id="menu-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left" data-i18n="menuAbout">ABOUT ME.</button>
+            </div>
+            
+            <!-- 替换右侧社交媒体部分 (已收紧间距) -->
+            <div class="md:col-span-4 md:col-start-9 flex flex-col justify-end text-xs md:text-sm font-medium tracking-widest uppercase gap-4 pb-4">
+                <p class="text-gray-500 border-b border-white/20 pb-4 mb-2" data-i18n="menuSocial">SOCIALS</p>
+                <div class="flex flex-col gap-1">
+                    <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:opacity-50 transition-opacity">TWITTER / X</a>
+                    <a href="#" class="copy-email-btn hover:opacity-50 transition-opacity lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🌟 ABOUT ME 下拉浮层 -->
+    <div id="about-overlay" data-lenis-prevent class="fixed inset-0 bg-[#EAEAEA] text-nammaDark z-[80] flex flex-col transform -translate-y-full will-change-transform overflow-y-auto hide-scrollbar">
+        <div class="sticky top-6 md:top-10 z-[90] w-full flex justify-end px-6 md:px-10 pointer-events-none h-0 overflow-visible mt-6 md:mt-10">
+            <button id="about-close" class="hover:opacity-50 transition-opacity text-black pointer-events-auto text-xs tracking-widest uppercase font-medium">CLOSE</button>
+        </div>
+
+        <div class="max-w-[1440px] w-full mx-auto px-6 md:px-10 pt-20 md:pt-24 pb-32">
+            <h2 class="text-[12vw] leading-none font-black uppercase tracking-tighter mb-16 md:mb-32 flex flex-wrap items-center">
+                <span data-i18n="aboutTitle1" class="w-full block mb-2 md:mb-4">HELLO,</span>
+                <span class="inline-flex w-[1.6em] h-[0.9em] bg-gray-300 rounded-xl md:rounded-2xl overflow-hidden mr-3 md:mr-4 shrink-0">
+                    <img src="https://media.hey-makkie.cn/videos/MYSELF.gif" alt="Makkie Vibe" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500">
+                </span>
+                <span data-i18n="aboutTitle2">我是MAKKIE.</span>
+            </h2>
+
+            <div class="flex flex-col w-full border-t border-black/10">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelIntro">NAME</div>
+                    <div class="md:col-span-10 w-full">
+                        <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="aboutValueIntro">
+                            UIUX DESIGNER. FOCUSING ON EMOTIONAL SYSTEMS & WEB3.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelExp">EXPERIENCE</div>
+                    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp1Title">UIUX DESIGNER @ 职屿科技</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp1Desc">主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp1Time">2024.10 - 2025.11</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp2Title">品牌文化专员 @ 远东控股集团</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp2Desc">主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp2Time">2023.07 - 2024.07</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp3Title">视觉设计实习 @ 科大讯飞</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp3Desc">参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp3Time">2022.11 - 2023.01</span>
+                        </div>
+                    </div>
+                </div>
+
+
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2">AWARDS</div>
+    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+
+        <!-- 黑客松 -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">Third Prize · HerSolidity Pink Hackathon</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">情绪星域 · Track 1: Life & Co-existence · Powered by Avalanche, Web3Compass</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026.04</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/hackathon-cert.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+        <!-- Founderz -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">AI Skills 4 Women · Class of 2026</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">Founderz Business School × Microsoft · Barcelona, Spain</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/certificate-ai-skills-4-women.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start md:items-center py-8 md:py-12 border-b border-black/10 group cursor-pointer copy-email-btn" data-email="zhuaizhuaizhang@gmail.com" title="Click to copy">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black" data-i18n="aboutLabelContact">EMAIL</div>
+                    <div class="md:col-span-10 text-3xl md:text-5xl lg:text-6xl font-black lowercase text-black/15 group-hover:text-black transition-colors duration-500 email-text-target">
+                        zhuaizhuaizhang@gmail.com
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Hero 文字区 -->
+    <section class="relative w-full min-h-[85vh] flex flex-col justify-between px-2 pt-32 pb-10 max-w-[1440px] mx-auto">
+        <div class="flex-1 flex justify-center items-center">
+            <h1 class="text-[18vw] md:text-[15vw] font-black uppercase tracking-tighter leading-none text-nammaDark reveal-text text-center" data-i18n="heroTitle">
+                EMOTIONAL ATLAS
+            </h1>
+        </div>
+        <div class="w-full grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 border-t border-black/10 pt-8 font-medium text-[10px] md:text-xs uppercase tracking-widest reveal-fade">
+            <div class="text-left">
+                <p class="text-gray-500 mb-2" data-i18n="roleLabel">ROLE</p>
+                <p data-i18n="roleValue" class="text-nammaDark">Visual Design</p>
+            </div>
+            <div class="text-left md:text-center">
+                <p class="text-gray-500 mb-2" data-i18n="contextLabel">CONTEXT</p>
+                <p data-i18n="contextValue" class="text-nammaDark">Topology of Emotion</p>
+            </div>
+            <div class="text-left md:text-right">
+                <p class="text-gray-500 mb-2" data-i18n="yearLabel">YEAR</p>
+                <p data-i18n="yearValue" class="text-nammaDark">2026</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. 大视频 -->
+    <section class="w-full md:w-3/4 mx-auto h-[80vh] md:h-[85vh] relative overflow-hidden mb-20 md:mb-32 md:rounded-[24px]">
+        <video src="https://media.hey-makkie.cn/videos/ATLAS/card.webm" 
+               autoplay loop muted playsinline 
+               class="absolute inset-0 w-full h-full object-cover parallax-img" 
+               style="view-transition-name: hero-atlas;">
+        </video>
+    </section>
+
+    <!-- 3. 五张并列滑动的图片 (原始机制展示) - 修复了URL中的空格问题 -->
+    <section class="w-full md:w-3/4 py-20 md:py-32 px-2 mx-auto overflow-hidden">
+        <div class="px-4 mb-4 flex justify-between items-end reveal-fade">
+            <h2 class="text-3xl md:text-5xl font-light tracking-tight text-nammaDark" data-i18n="mechanismsTitle">原始情绪机制</h2>
+            <p class="font-mono text-[10px] md:text-xs tracking-widest uppercase text-gray-400 hidden md:block" data-i18n="mechanismsTag">PRIMITIVE MECHANISMS</p>
+        </div>
+        
+        <div id="mechanism-slider" class="w-full overflow-x-auto hide-scrollbar flex gap-6 md:gap-8 px-4 pt-8 pb-4 snap-x snap-mandatory reveal-fade scroll-smooth">
+            
+            <!-- 卡片 1 -->
+            <div class="w-[75vw] md:w-[20vw] flex-shrink-0 snap-center group bg-white p-6 md:p-8 rounded-[24px] shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5 transition-transform duration-500 hover:-translate-y-2">
+                <div class="w-full aspect-square bg-gray-100 rounded-[16px] overflow-hidden relative mb-6 md:mb-8">
+                    <img src="https://media.hey-makkie.cn/images/ATLAS/Energy%20Flow.webp" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Mechanism 1">
+                </div>
+                <div class="flex flex-row flex-nowrap overflow-x-auto hide-scrollbar gap-2 mb-6 md:mb-8">
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech1Tag1">情感代偿者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech1Tag2">关系依赖者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech1Tag3">责任承担者</span>
+                </div>
+                <div class="flex flex-col gap-2 border-t border-black/5 pt-4 md:pt-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg md:text-xl font-bold uppercase tracking-tight text-nammaDark" data-i18n="mech1Name">能量失衡</h3>
+                        <span class="font-mono text-[10px] text-gray-400">01</span>
+                    </div>
+                    <p class="text-gray-500 text-xs md:text-sm leading-relaxed" data-i18n="mech1Desc">单向的情绪能量流动</p>
+                </div>
+            </div>
+
+            <!-- 卡片 2 -->
+            <div class="w-[75vw] md:w-[20vw] flex-shrink-0 snap-center group bg-white p-6 md:p-8 rounded-[24px] shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5 transition-transform duration-500 hover:-translate-y-2">
+                <div class="w-full aspect-square bg-gray-100 rounded-[16px] overflow-hidden relative mb-6 md:mb-8">
+                    <img src="https://media.hey-makkie.cn/images/ATLAS/Attention%20Capture.webp" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Mechanism 2">
+                </div>
+                <div class="flex flex-row flex-nowrap overflow-x-auto hide-scrollbar gap-2 mb-6 md:mb-8">
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech2Tag1">冲突吸引者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech2Tag2">情绪循环者</span>
+                </div>
+                <div class="flex flex-col gap-2 border-t border-black/5 pt-4 md:pt-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg md:text-xl font-bold uppercase tracking-tight text-nammaDark" data-i18n="mech2Name">注意占据</h3>
+                        <span class="font-mono text-[10px] text-gray-400">02</span>
+                    </div>
+                    <p class="text-gray-500 text-xs md:text-sm leading-relaxed" data-i18n="mech2Desc">通过张力或重复占据注意力</p>
+                </div>
+            </div>
+
+            <!-- 卡片 3 -->
+            <div class="w-[75vw] md:w-[20vw] flex-shrink-0 snap-center group bg-white p-6 md:p-8 rounded-[24px] shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5 transition-transform duration-500 hover:-translate-y-2">
+                <div class="w-full aspect-square bg-gray-100 rounded-[16px] overflow-hidden relative mb-6 md:mb-8">
+                    <img src="https://media.hey-makkie.cn/images/ATLAS/Emotion%20Trigger.webp" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Mechanism 3">
+                </div>
+                <div class="flex flex-row flex-nowrap overflow-x-auto hide-scrollbar gap-2 mb-6 md:mb-8">
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech3Tag1">情绪倾倒者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech3Tag2">冲突吸引者</span>
+                </div>
+                <div class="flex flex-col gap-2 border-t border-black/5 pt-4 md:pt-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg md:text-xl font-bold uppercase tracking-tight text-nammaDark" data-i18n="mech3Name">情绪触发</h3>
+                        <span class="font-mono text-[10px] text-gray-400">03</span>
+                    </div>
+                    <p class="text-gray-500 text-xs md:text-sm leading-relaxed" data-i18n="mech3Desc">通过情绪反应产生能量</p>
+                </div>
+            </div>
+
+            <!-- 卡片 4 -->
+            <div class="w-[75vw] md:w-[20vw] flex-shrink-0 snap-center group bg-white p-6 md:p-8 rounded-[24px] shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5 transition-transform duration-500 hover:-translate-y-2">
+                <div class="w-full aspect-square bg-gray-100 rounded-[16px] overflow-hidden relative mb-6 md:mb-8">
+                    <img src="https://media.hey-makkie.cn/images/ATLAS/Dependency%20Bond.webp" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Mechanism 4">
+                </div>
+                <div class="flex flex-row flex-nowrap overflow-x-auto hide-scrollbar gap-2 mb-6 md:mb-8">
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech4Tag1">共情透支者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech4Tag2">关系守护者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech4Tag3">关系依赖者</span>
+                </div>
+                <div class="flex flex-col gap-2 border-t border-black/5 pt-4 md:pt-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg md:text-xl font-bold uppercase tracking-tight text-nammaDark" data-i18n="mech4Name">依附关系</h3>
+                        <span class="font-mono text-[10px] text-gray-400">04</span>
+                    </div>
+                    <p class="text-gray-500 text-xs md:text-sm leading-relaxed" data-i18n="mech4Desc">基于情感依赖的失衡关系</p>
+                </div>
+            </div>
+
+            <!-- 卡片 5 -->
+            <div class="w-[75vw] md:w-[20vw] flex-shrink-0 snap-center group bg-white p-6 md:p-8 rounded-[24px] shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5 transition-transform duration-500 hover:-translate-y-2">
+                <div class="w-full aspect-square bg-gray-100 rounded-[16px] overflow-hidden relative mb-6 md:mb-8">
+                    <img src="https://media.hey-makkie.cn/images/ATLAS/Self-deficit.webp" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Mechanism 5">
+                </div>
+                <div class="flex flex-row flex-nowrap overflow-x-auto hide-scrollbar gap-2 mb-6 md:mb-8">
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech5Tag1">自我压缩者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech5Tag2">责任承担者</span>
+                    <span class="bg-gray-100 text-gray-500 px-3 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-widest whitespace-nowrap" data-i18n="mech5Tag3">能量修复者</span>
+                </div>
+                <div class="flex flex-col gap-2 border-t border-black/5 pt-4 md:pt-6">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg md:text-xl font-bold uppercase tracking-tight text-nammaDark" data-i18n="mech5Name">自我压缩</h3>
+                        <span class="font-mono text-[10px] text-gray-400">05</span>
+                    </div>
+                    <p class="text-gray-500 text-xs md:text-sm leading-relaxed" data-i18n="mech5Desc">内在缺失驱动的过度付出</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="w-full flex justify-end gap-3 px-4 mt-2 reveal-fade">
+            <button id="mech-prev" class="w-10 h-10 md:w-12 md:h-12 rounded-full border border-black/20 flex items-center justify-center hover:bg-black hover:text-white transition-colors text-black shadow-sm bg-white">
+                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+            <button id="mech-next" class="w-10 h-10 md:w-12 md:h-12 rounded-full border border-black/20 flex items-center justify-center hover:bg-black hover:text-white transition-colors text-black shadow-sm bg-white">
+                <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+        </div>
+    </section>
+
+    <!-- 4. 情感图谱可视化方案设计 -->
+    <section class="w-full md:w-3/4 py-20 md:py-32 px-2 mx-auto">
+        <div class="px-4">
+            <div class="mb-8 md:mb-12 reveal-fade flex flex-col md:flex-row md:items-end justify-between">
+                <div>
+                    <h2 class="text-3xl md:text-5xl font-light tracking-tight text-nammaDark" data-i18n="tableTitle">情感图谱可视化方案</h2>
+                </div>
+                <p class="font-mono text-[10px] md:text-xs tracking-widest uppercase text-gray-400 mt-4 md:mt-0" data-i18n="tableTag">VISUAL MAPPING MATRIX</p>
+            </div>
+
+            <div class="w-full md:w-7/12 mb-12 md:mb-16 reveal-fade">
+                <p class="text-gray-500 text-sm md:text-base leading-relaxed" data-i18n="tableIntro">
+                    机制作为底层逻辑，可以以不同方式组合与显现，因此同一机制会对应多种吸血行为，这一映射关系构成了下方的结构。
+                </p>
+            </div>
+            
+            <div class="w-full overflow-x-auto hide-scrollbar reveal-fade pb-6">
+                <div class="min-w-[800px] flex flex-col border-t border-black/10">
+                    
+                    <div class="grid grid-cols-6 gap-4 py-6 border-b border-black/10 text-[10px] md:text-xs font-mono uppercase tracking-widest text-gray-400">
+                        <div class="col-span-1 px-2" data-i18n="tblHead1">原型 ARCHETYPE</div>
+                        <div class="col-span-1 text-center" data-i18n="tblHead2">能量失衡 FLOW</div>
+                        <div class="col-span-1 text-center" data-i18n="tblHead3">注意占据 CAPTURE</div>
+                        <div class="col-span-1 text-center" data-i18n="tblHead4">情绪触发 TRIGGER</div>
+                        <div class="col-span-1 text-center" data-i18n="tblHead5">依附关系 BOND</div>
+                        <div class="col-span-1 text-center" data-i18n="tblHead6">内在匮乏 DEFICIT</div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch1">共情透支者</div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-purple-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch2">关系守护者</div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-purple-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch3">冲突吸引者</div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-orange-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-red-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch4">情绪倾倒者</div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-red-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch5">情绪循环者</div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-orange-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch6">关系依赖者</div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-blue-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-purple-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch7">责任承担者</div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-blue-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-neutral-800 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch8">自我压缩者</div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-neutral-800 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-black/5 hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch9">情感代偿者</div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-blue-500 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                    </div>
+
+                    <div class="grid grid-cols-6 gap-4 py-5 border-b border-transparent hover:bg-white hover:shadow-[0_4px_24px_rgba(0,0,0,0.04)] transition-all group cursor-default items-center rounded-xl">
+                        <div class="col-span-1 font-bold text-xs md:text-sm text-black truncate px-2" data-i18n="arch10">能量修复者</div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"></div>
+                        <div class="col-span-1 flex justify-center"><span class="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-neutral-800 opacity-90 group-hover:scale-150 transition-transform duration-500 ease-out shadow-sm"></span></div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🌟 5. 交互式手风琴画廊 -->
+    <section class="w-full relative flex flex-col items-center justify-center pt-20 pb-16 md:pb-24 overflow-hidden bg-nammaWarm">
+        
+        <div class="w-full md:w-3/4 px-6 mb-16 flex justify-between items-end reveal-fade mx-auto">
+            <h2 class="text-3xl md:text-5xl font-light tracking-tight text-nammaDark" data-i18n="galleryTitle">画廊展示</h2>
+            <p class="font-mono text-[10px] md:text-xs tracking-widest uppercase text-gray-400" data-i18n="galleryTag">VISUAL EXTENSION</p>
+        </div>
+
+        <div id="gallery-container" class="flex flex-row items-center justify-start gap-2 md:gap-3 w-full md:w-3/4 mx-auto px-6 h-[350px] md:h-[600px] overflow-x-auto hide-scrollbar pb-6">
+            
+            <div class="accord-item active group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Empath.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Empath">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch1">共情透支者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Guardian.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Guardian">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch2">关系守护者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Instigator.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Catalyst">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch3">冲突吸引者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Dumper.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Emitter">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch4">情绪倾倒者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Looper.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Looper">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch5">情绪循环者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Anchor.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Anchor">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch6">关系依赖者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Suppressor.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Suppressor">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch8">自我压缩者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Compensator.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Compensator">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch9">情感代偿者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Restorer.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Restorer">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch10">能量修复者</span>
+            </div>
+
+            <div class="accord-item group relative h-full rounded-[24px] overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/Bearer.webp" class="absolute inset-0 w-full h-full object-cover z-0" alt="Bearer">
+                <div class="absolute inset-0 bg-black/10 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
+                <span class="accord-title absolute text-white font-medium text-sm md:text-lg z-20 pointer-events-none transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)]" data-i18n="arch7">责任承担者</span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 6. 静态视觉陈列 -->
+    <section class="w-full pt-10 pb-20 md:pt-16 md:pb-32 overflow-hidden">
+        <div class="w-full md:w-3/4 mx-auto px-6 flex flex-col gap-6 md:gap-8 reveal-fade">
+            
+            <div class="w-full aspect-[16/9] md:aspect-[21/9] bg-gray-200 overflow-hidden rounded-[24px] relative group cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5">
+                <img src="https://media.hey-makkie.cn/images/ATLAS/cardlist.webp" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Static Image 1">
+            </div>
+            
+            <!-- 🔴 将 50/50 布局重构为 12 列网格 (左侧占 4，右侧占 8) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8">
+                <!-- 🔴 左侧视频：窄版占 4 列，因宽度缩小，其 9:16 的高度会完美控制在一屏内 -->
+                <div class="md:col-span-4 w-full aspect-[4/5] md:aspect-[9/16] bg-gray-200 overflow-hidden rounded-[24px] relative group cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5">
+                    <video src="https://media.hey-makkie.cn/videos/ATLAS/Cardcarousel.webm" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]"></video>
+                </div>
+                <!-- 🔴 右侧图片：宽版占 8 列，高度自动跟随左侧拉伸齐平 -->
+                <div class="md:col-span-8 w-full aspect-[4/5] md:aspect-auto md:h-full bg-gray-200 overflow-hidden rounded-[24px] relative group cursor-pointer shadow-[0_4px_24px_rgba(0,0,0,0.04)] border border-black/5">
+                    <img src="https://media.hey-makkie.cn/images/ATLAS/card.webp" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-[cubic-bezier(0.4,0,0.2,1)]" alt="Static Image 3">
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- 🌟 全局统一 Footer - 基于 GSAP Pin 的物理底座 -->
+    <section class="w-full relative bg-[#E5E5E5]" id="section-footer">
+        
+        <div class="w-full h-screen overflow-hidden flex flex-col justify-end bg-[#E5E5E5]" id="footer-content">
+            
+            <div class="w-full max-w-[1440px] mx-auto px-2 flex flex-col justify-end h-full pb-6">
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 z-10 shrink-0 w-full mb-12 mt-24">
+                    
+                    <!-- 仅替换左侧目录与社交部分 -->
+                    <div class="md:col-span-4 flex flex-col gap-12 font-medium text-xs md:text-sm tracking-widest uppercase text-black">
+                        <div class="flex flex-col gap-4 items-start">
+                            <a href="index.html" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuHome">HOME.</a>
+                            <a href="index.html#section-archive" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuWork">WORK.</a>
+                            <button id="footer-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left uppercase" data-i18n="menuAbout">ABOUT ME.</button>
+                        </div>
+                        <div class="flex flex-col gap-1 text-gray-500">
+                            <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:text-black transition-colors w-fit">TWITTER / X</a>
+                            <a href="#" class="copy-email-btn hover:text-black transition-colors text-black w-fit lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <!-- 右侧：核心能力 -->
+                    <div class="md:col-span-4 md:col-start-9 flex md:justify-end font-medium text-xs md:text-sm tracking-wider uppercase text-black">
+                        <ul class="space-y-6">
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core1">UIUX 与 情绪系统</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core2">AI 驱动工作流</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core3">Web3 生态探索</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core4">Vibecoding 与 一丢丢前端开发</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- 🔴 SVG 区块 -->
+                <div class="w-full shrink-0 flex flex-col justify-end z-0">
+                    <svg class="logo-stretch w-full block origin-bottom" style="height: 5vh;" viewBox="0 0 409 91" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10.6875 0H28L42.3125 63.3125L56.625 0H73.875L49.375 91H35.25L10.6875 0ZM0 0H17.9375L21.375 69.75V91H0V0ZM66.625 0H84.625V91H63.1875V69.75L66.625 0ZM132.625 19.125L115.688 91H92.6875L120.75 0H135.125L132.625 19.125ZM145.875 91L128.938 19.125L126.125 0H140.75L168.875 91H145.875ZM146.562 57.0625V74H107.125V57.0625H146.562ZM197.125 0V91H175.75V0H197.125ZM242.25 0L213.5 46.125L195.812 68.6875L191.75 48.5625L202.375 28.5625L215.938 0H242.25ZM216.5 91L199.875 50L216.562 37.4375L241.75 91H216.5ZM268.5 0V91H247.125V0H268.5ZM313.625 0L284.875 46.125L267.188 68.6875L263.125 48.5625L273.75 28.5625L287.312 0H313.625ZM287.875 91L271.25 50L287.938 37.4375L313.125 91H287.875ZM340.875 0V91H319.562V0H340.875ZM408.125 74.125V91H368.312V74.125H408.125ZM375.75 0V91H354.375V0H375.75ZM402.938 36.125V52.4375H368.312V36.125H402.938ZM408.312 0V16.9375H368.312V0H408.312" fill="#0A0A0A"/>
+                    </svg>
+                </div>
+
+            </div>
+
+            <!-- 版权栏 -->
+            <div class="w-full border-t border-black/10 shrink-0 z-10 bg-[#E5E5E5] flex justify-center">
+                <div class="w-full max-w-[1440px] px-2 py-6 flex justify-between items-center font-medium text-[10px] md:text-xs uppercase tracking-widest text-black overflow-hidden">
+                    <p data-i18n="copyright1" class="whitespace-nowrap truncate mr-4">构建克制而有张力的数字体验。</p>
+                    <p class="whitespace-nowrap shrink-0">SUZHOU, CN &nbsp;&nbsp; 2026 ©</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+    <script>
+        // 🌟 1. 基础 UI 逻辑与双语字典
+        const translations = {
+            zh: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                heroTitle: "EMOTIONAL ATLAS",
+                roleLabel: "ROLE",
+                roleValue: "Visual Design",
+                contextLabel: "CONTEXT",
+                contextValue: "Topology of Emotion",
+                yearLabel: "YEAR",
+                yearValue: "2026",
+                mechanismsTitle: "原始情绪机制",
+                mechanismsTag: "PRIMITIVE MECHANISMS",
+                
+                mech1Name: "能量失衡",
+                mech1Tag1: "情感代偿者",
+                mech1Tag2: "关系依赖者",
+                mech1Tag3: "责任承担者",
+                mech1Desc: "单向的情绪能量流动",
+                mech2Name: "注意占据",
+                mech2Tag1: "冲突吸引者",
+                mech2Tag2: "情绪循环者",
+                mech2Desc: "通过张力或重复占据注意力",
+                mech3Name: "情绪触发",
+                mech3Tag1: "情绪倾倒者",
+                mech3Tag2: "冲突吸引者",
+                mech3Desc: "通过情绪反应产生能量",
+                mech4Name: "依附关系",
+                mech4Tag1: "共情透支者",
+                mech4Tag2: "关系守护者",
+                mech4Tag3: "关系依赖者",
+                mech4Desc: "基于情感依赖的失衡关系",
+                mech5Name: "自我压缩",
+                mech5Tag1: "自我压缩者",
+                mech5Tag2: "责任承担者",
+                mech5Tag3: "能量修复者",
+                mech5Desc: "内在缺失驱动的过度付出",
+
+                tableTitle: "情感机制映射矩阵",
+                tableTag: "VISUAL MAPPING MATRIX",
+                tableIntro: "机制作为底层逻辑，可以以不同方式组合与显现，因此同一机制会对应多种原型，这一映射关系构成了下方的结构。",
+                tblHead1: "原型",
+                tblHead2: "能量失衡",
+                tblHead3: "注意占据",
+                tblHead4: "情绪触发",
+                tblHead5: "依附关系",
+                tblHead6: "内在匮乏",
+                arch1: "共情透支者",
+                arch2: "关系守护者",
+                arch3: "冲突吸引者",
+                arch4: "情绪倾倒者",
+                arch5: "情绪循环者",
+                arch6: "关系依赖者",
+                arch7: "责任承担者",
+                arch8: "自我压缩者",
+                arch9: "情感代偿者",
+                arch10: "能量修复者",
+
+                galleryTitle: "画廊展示",
+                galleryTag: "VISUAL EXTENSION",
+
+                menuHome: "HOME.",
+                menuArchive: "ARCHIVE.",
+                menuContact: "CONTACT.",
+                menuSocial: "SOCIALS",
+                menuWork: "WORK.",
+                proj1Name: "MAKKIE'S STARFIELD",
+                proj1Desc: "描绘不可见之物。",
+                proj2Name: "EMOTIONAL ATLAS",
+                proj2Desc: "一组情绪相关的视觉表达。",
+                proj3Name: "SPATIAL CARDS",
+                proj3Desc: "基于 360° 场景的游戏化探索体验。",
+                proj4Name: "SCATTERED WORKS",
+                proj4Desc: "如其名，一个设计合集。",
+                core1: "UIUX 与 情绪系统",
+                core2: "AI 驱动工作流",
+                core3: "Web3 生态探索",
+                core4: "Vibecoding 与 一丢丢前端开发",
+                copyright1: "在行动中理解世界。",
+
+                /* 新增简历翻译 (四段经历) */
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "我是MAKKIE.",
+                aboutLabelIntro: "个人简介",
+                aboutValueIntro: "UIUX设计师。专注于情绪系统、AI工作流与WEB3的探索与设计。",
+                aboutLabelExp: "工作经历",
+                exp1Title: "UIUX DESIGNER @ 职屿科技（苏州）有限公司",
+                exp1Time: "2024.10 - 2025.11",
+                exp1Desc: "主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。",
+                exp2Title: "品牌文化专员 @ 远东控股集团有限公司",
+                exp2Time: "2023.07 - 2024.07",
+                exp2Desc: "主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。",
+                exp3Title: "视觉设计实习 @ 科大讯飞股份有限公司",
+                exp3Time: "2022.11 - 2023.01",
+                exp3Desc: "参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。",
+                aboutLabelContact: "个人邮箱"
+            },
+            en: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                heroTitle: "EMOTIONAL ATLAS",
+                roleLabel: "ROLE",
+                roleValue: "Visual Design",
+                contextLabel: "CONTEXT",
+                contextValue: "Topology of Emotion",
+                yearLabel: "YEAR",
+                yearValue: "2026",
+                mechanismsTitle: "Primitive Mechanisms",
+                mechanismsTag: "PRIMITIVE MECHANISMS",
+
+                mech1Name: "ENERGY FLOW",
+                mech1Tag1: "COMPENSATOR",
+                mech1Tag2: "ANCHOR",
+                mech1Tag3: "BEARER",
+                mech1Desc: "A one-way transfer of emotional energy",
+                mech2Name: "ATTENTION CAPTURE",
+                mech2Tag1: "CATALYST",
+                mech2Tag2: "LOOPER",
+                mech2Desc: "The occupation of attention through tension or repetition",
+                mech3Name: "EMOTION TRIGGER",
+                mech3Tag1: "EMITTER",
+                mech3Tag2: "CATALYST",
+                mech3Desc: "The generation of emotional responses to produce energy",
+                mech4Name: "DEPENDENCY BOND",
+                mech4Tag1: "EMPATH",
+                mech4Tag2: "GUARDIAN",
+                mech4Tag3: "ANCHOR",
+                mech4Desc: "An imbalanced relationship built on emotional reliance",
+                mech5Name: "SELF-DEFICIT",
+                mech5Tag1: "SUPPRESSOR",
+                mech5Tag2: "BEARER",
+                mech5Tag3: "RESTORER",
+                mech5Desc: "An internal lack that leads to overextension",
+
+                tableTitle: "Emotion Mapping Matrix",
+                tableTag: "VISUAL MAPPING MATRIX",
+                tableIntro: "As underlying logic, mechanisms can combine and manifest in different ways, so one mechanism may correspond to multiple patterns—this mapping defines the structure below.",
+                tblHead1: "ARCHETYPE",
+                tblHead2: "ENERGY FLOW",
+                tblHead3: "ATT. CAPTURE",
+                tblHead4: "EMO. TRIGGER",
+                tblHead5: "DEP. BOND",
+                tblHead6: "SELF-DEFICIT",
+                arch1: "EMPATH",
+                arch2: "GUARDIAN",
+                arch3: "CATALYST",
+                arch4: "EMITTER",
+                arch5: "LOOPER",
+                arch6: "ANCHOR",
+                arch7: "BEARER",
+                arch8: "SUPPRESSOR",
+                arch9: "COMPENSATOR",
+                arch10: "RESTORER",
+
+                galleryTitle: "Visual Gallery",
+                galleryTag: "VISUAL EXTENSION",
+
+                menuHome: "HOME.",
+                menuArchive: "WORK.",
+                menuContact: "CONTACT.",
+                menuSocial: "SOCIALS",
+                menuWork: "WORK.",
+                proj1Name: "MAKKIE'S STARFIELD",
+                proj1Desc: "Mapping the invisible.",
+                proj2Name: "EMOTIONAL ATLAS",
+                proj2Desc: "A set of visual expressions related to emotions.",
+                proj3Name: "SPATIAL CARDS",
+                proj3Desc: "A gamified exploration experience based on 360° scenes.",
+                proj4Name: "SCATTERED WORKS",
+                proj4Desc: "As the name suggests, a design collection.",
+                core1: "UIUX & Emotional Systems",
+                core2: "AI-Driven Workflows",
+                core3: "Web3 Ecosystems",
+                core4: "Vibecoding & A little bit Front-end",
+                copyright1: "Understanding the world through action.",
+
+                /* 新增简历翻译 (四段经历) */
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "I'M MAKKIE.",
+                aboutLabelIntro: "INTRO",
+                aboutValueIntro: "UI/UX Designer focusing on emotional systems, AI workflows & Web3.",
+                aboutLabelExp: "EXPERIENCE",
+                exp1Title: "UI/UX DESIGNER @ Zhiyu Technology (Suzhou) Co., Ltd.",
+                exp1Time: "2024.10 - 2025.11",
+                exp1Desc: "Led the product design and visual system creation for the ZhiJian platform MVP, covering the spatial card mechanism, AI Agent modules, and user growth system. Simultaneously handled UI/UX design for XJTLU's panoramic platform and virtual warehousing teaching system (Unreal Engine).",
+                exp2Title: "BRAND CULTURE SPECIALIST @ Far East Holding Group Co., Ltd.",
+                exp2Time: "2023.07 - 2024.07",
+                exp2Desc: "Led the visual coordination of the 15th China New Energy Exhibition Hall, from info architecture to layout, attracting over 500 attendees. Participated in the spatial interaction design extension project for the Far East Smart Energy Science and Technology Museum.",
+                exp3Title: "VISUAL DESIGN INTERN @ iFLYTEK Co., Ltd.",
+                exp3Time: "2022.11 - 2023.01",
+                exp3Desc: "Participated in theme icon design projects for brands like vivo and Huawei, with works successfully launched in their respective brand stores.",
+                aboutLabelContact: "EMAIL"
+            }
+        };
+
+        let currentLang = 'zh'; 
+        const langToggleBtns = document.querySelectorAll('.lang-toggle');
+        const i18nElements = document.querySelectorAll('[data-i18n]');
+        const menuToggleBtn = document.getElementById('menu-toggle');
+        let menuOpen = false;
+
+        function updateLanguage(lang) {
+            i18nElements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+            langToggleBtns.forEach(btn => {
+                btn.innerText = lang === 'zh' ? 'EN' : '中文';
+            });
+            if(menuOpen && menuToggleBtn) {
+                menuToggleBtn.innerText = translations[lang]['navClose'];
+            }
+            if (typeof ScrollTrigger !== 'undefined') {
+                setTimeout(() => { ScrollTrigger.refresh(); }, 100);
+            }
+        }
+
+        langToggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = currentLang === 'zh' ? 'en' : 'zh';
+                updateLanguage(currentLang);
+            });
+        });
+        updateLanguage(currentLang);
+
+        const menuOverlay = document.getElementById('menu-overlay');
+        const menuLinks = document.querySelectorAll('.menu-link');
+        
+        // 🌟 补充 ABOUT ME 的控制逻辑变量
+        const aboutOverlay = document.getElementById('about-overlay');
+        const aboutToggleBtn = document.getElementById('about-toggle');
+        const aboutCloseBtn = document.getElementById('about-close');
+        let aboutOpen = false;
+
+        // ==== Menu Toggle Logic ====
+        function toggleMenu() {
+            if(aboutOpen) return; // 🌟 加上这行：如果简历开着，不执行打开菜单
+            menuOpen = !menuOpen;
+            if(menuOpen) {
+                if(typeof gsap !== 'undefined') gsap.to(menuOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                else menuOverlay.style.transform = "translateY(0%)";
+                if(menuToggleBtn) menuToggleBtn.innerText = translations[currentLang]['navClose'];
+                if(typeof window.lenis !== 'undefined') window.lenis.stop(); 
+            } else {
+                if(typeof gsap !== 'undefined') gsap.to(menuOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                else menuOverlay.style.transform = "translateY(-100%)";
+                if(menuToggleBtn) menuToggleBtn.innerText = translations[currentLang]['navMenu'];
+                if(typeof window.lenis !== 'undefined') window.lenis.start(); 
+            }
+        }
+
+        // ==== About / Resume Toggle Logic ====
+        function toggleAbout() {
+            if(menuOpen) return; // 如果菜单开着，不执行
+            aboutOpen = !aboutOpen;
+            if(aboutOpen) {
+                if(typeof gsap !== 'undefined') gsap.to(aboutOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                else aboutOverlay.style.transform = "translateY(0%)";
+                if(typeof window.lenis !== 'undefined') window.lenis.stop();
+            } else {
+                if(typeof gsap !== 'undefined') gsap.to(aboutOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                else aboutOverlay.style.transform = "translateY(-100%)";
+                if(typeof window.lenis !== 'undefined') window.lenis.start();
+            }
+        }
+
+        if(menuToggleBtn) menuToggleBtn.addEventListener('click', toggleMenu);
+        if(aboutToggleBtn) aboutToggleBtn.addEventListener('click', toggleAbout);
+        if(aboutCloseBtn) aboutCloseBtn.addEventListener('click', toggleAbout);
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('href');
+                if(targetId.startsWith('#')) {
+                    e.preventDefault();
+                    if(menuOpen) toggleMenu();
+                    setTimeout(() => {
+                        if(typeof window.lenis !== 'undefined') window.lenis.scrollTo(targetId);
+                        else document.querySelector(targetId)?.scrollIntoView({ behavior: 'smooth' });
+                    }, 800); 
+                }
+            });
+        });
+
+        const copyEmailBtns = document.querySelectorAll('.copy-email-btn');
+        copyEmailBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault(); 
+                const email = this.getAttribute('data-email');
+                const textArea = document.createElement("textarea");
+                textArea.value = email;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const targetNode = this.querySelector('.email-text-target') || this;
+                    const originalText = targetNode.innerText;
+                    targetNode.innerText = currentLang === 'zh' ? "已复制" : "COPIED!";
+                    setTimeout(() => { targetNode.innerText = originalText; }, 2000);
+                } catch (err) {}
+                document.body.removeChild(textArea);
+            });
+        });
+
+        const mechSlider = document.getElementById('mechanism-slider');
+        const btnMechPrev = document.getElementById('mech-prev');
+        const btnMechNext = document.getElementById('mech-next');
+        
+        if (mechSlider && btnMechPrev && btnMechNext) {
+            const getCardWidth = () => {
+                const card = mechSlider.querySelector('.flex-shrink-0');
+                const gap = parseInt(window.getComputedStyle(mechSlider).gap) || 0;
+                return card.offsetWidth + gap;
+            };
+            btnMechPrev.addEventListener('click', () => {
+                mechSlider.scrollBy({ left: -getCardWidth(), behavior: 'smooth' });
+            });
+            btnMechNext.addEventListener('click', () => {
+                mechSlider.scrollBy({ left: getCardWidth(), behavior: 'smooth' });
+            });
+        }
+
+        const accordItems = document.querySelectorAll('.accord-item');
+        const galleryContainer = document.getElementById('gallery-container');
+        if (accordItems.length > 0) {
+            accordItems.forEach(item => {
+                const activate = () => {
+                    accordItems.forEach(el => el.classList.remove('active'));
+                    item.classList.add('active');
+                    if(window.innerWidth < 768) {
+                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                };
+                item.addEventListener('mouseenter', activate);
+                item.addEventListener('click', activate);
+            });
+            if (galleryContainer) {
+                galleryContainer.addEventListener('mouseleave', () => {
+                    if(window.innerWidth >= 768) { 
+                        accordItems.forEach(el => el.classList.remove('active'));
+                        accordItems[0].classList.add('active');
+                    }
+                });
+            }
+        }
+
+        // 🌟 2. 外部依赖库保护逻辑 (改为 DOMContentLoaded 彻底解决一直加载的问题)
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof Lenis !== 'undefined' && typeof gsap !== 'undefined') {
+                window.lenis = new Lenis({
+                    duration: 1.2,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    smooth: true,
+                    wheelMultiplier: 1,
+                });
+
+                window.lenis.on('scroll', ScrollTrigger.update);
+                gsap.ticker.add((time)=>{ window.lenis.raf(time * 1000) });
+                gsap.ticker.lagSmoothing(0);
+
+                gsap.registerPlugin(ScrollTrigger);
+
+                const customCursor = document.getElementById('custom-cursor');
+                if (customCursor && window.matchMedia("(pointer: fine)").matches) {
+                    // 🌟 核心修复：立刻移除隐藏，绝不罢工
+                    customCursor.classList.remove('hidden');
+                    
+                    gsap.set(customCursor, {xPercent: -50, yPercent: -50});
+                    let xTo = gsap.quickTo(customCursor, "x", {duration: 0.15, ease: "power3"}),
+                        yTo = gsap.quickTo(customCursor, "y", {duration: 0.15, ease: "power3"});
+
+                    window.addEventListener("mousemove", e => {
+                        xTo(e.clientX);
+                        yTo(e.clientY);
+                    });
+
+                    // 🌟 光标抓取元素
+                    const hoverTargets = document.querySelectorAll('a, button, .project-card, .menu-link, .accord-item, #mech-prev, #mech-next, #about-close, .group');
+                    hoverTargets.forEach(target => {
+                        target.addEventListener('mouseenter', () => {
+                            gsap.to(customCursor, {scale: 3, opacity: 0.4, duration: 0.3, ease: "power2.out"});
+                        });
+                        target.addEventListener('mouseleave', () => {
+                            gsap.to(customCursor, {scale: 1, opacity: 1, duration: 0.3, ease: "power2.out"});
+                        });
+                    });
+                }
+
+                gsap.utils.toArray('.reveal-fade').forEach(elem => {
+                    gsap.from(elem, {
+                        scrollTrigger: { trigger: elem, start: "top 90%" },
+                        y: 30, opacity: 0, duration: 1, ease: "power3.out"
+                    });
+                });
+
+                if (document.querySelector(".parallax-img")) {
+                    gsap.to(".parallax-img", {
+                        yPercent: 10, ease: "none",
+                        scrollTrigger: { trigger: ".parallax-img", start: "top top", end: "bottom top", scrub: true }
+                    });
+                }
+
+                if (document.querySelector(".logo-stretch")) {
+                    gsap.fromTo(".logo-stretch", 
+                        { height: "5vh" }, 
+                        {
+                            scrollTrigger: { trigger: "#section-footer", start: "top top", end: "+=100%", pin: true, scrub: 1 },
+                            height: "85vh", ease: "none"
+                        }
+                    );
+                }
+            } else {
+                console.warn('GSAP/Lenis未能成功加载，基础UI仍可正常使用。');
+            }
+        });
+    </script>
+
+<script>
+    document.querySelectorAll('.award-hover-row').forEach(row => {
+        const preview = row.querySelector('.award-preview');
+        row.addEventListener('mouseenter', () => {
+            preview.style.opacity = '1';
+            preview.style.transform = 'translateY(0)';
+        });
+        row.addEventListener('mouseleave', () => {
+            preview.style.opacity = '0';
+            preview.style.transform = 'translateY(8px)';
+        });
+    });
+</script>
+
+</body>
+</html>

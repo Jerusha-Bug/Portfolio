@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="view-transition" content="same-origin">
+    <title>MAKKIE | Selected Works</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon"> 
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        nammaBg: '#F2F2F2',
+                        nammaDark: '#0A0A0A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F2F2F2;
+            color: #000000;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            body, a, button, .project-card, .menu-link, #about-close {
+                cursor: none !important;
+            }
+        }
+
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+        .lenis.lenis-scrolling iframe { pointer-events: none; }
+
+        ::view-transition-old(hero-starfield),
+        ::view-transition-new(hero-starfield),
+        ::view-transition-old(hero-atlas),
+        ::view-transition-new(hero-atlas),
+        ::view-transition-old(hero-dimensions),
+        ::view-transition-new(hero-dimensions),
+        ::view-transition-old(hero-fragments),
+        ::view-transition-new(hero-fragments) {
+            animation-duration: 0.9s;
+            animation-timing-function: cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .text-huge {
+            font-size: clamp(10rem, 30vw, 40rem);
+            line-height: 0.8;
+            letter-spacing: -0.06em;
+        }
+
+        .project-img-wrapper img {
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: grayscale(100%);
+        }
+        .project-card:hover .project-img-wrapper img {
+            filter: grayscale(0%);
+            transform: scale(1.05);
+        }
+        
+        .logo-instance svg, .logo-stretch {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .nav-blend {
+            mix-blend-mode: difference;
+            color: #ffffff;
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="selection:bg-black selection:text-white font-sans">
+
+    <div id="custom-cursor" class="fixed top-0 left-0 w-3 h-3 md:w-4 md:h-4 bg-blue-600 rounded-full pointer-events-none z-[100] hidden md:block"></div>
+
+    <nav class="fixed top-6 md:top-10 left-0 w-full px-6 md:px-10 z-[90] flex justify-between items-center text-xs tracking-widest uppercase font-medium nav-blend pointer-events-none transition-colors duration-300" id="main-nav">
+        <div class="w-1/3 md:w-1/4 text-left pointer-events-auto">
+            <a href="#" class="hover:opacity-50 transition-opacity font-bold">MAKKIE</a>
+        </div>
+        <div class="hidden md:block w-1/4 text-left pointer-events-auto">
+            <button class="lang-toggle hover:opacity-50 transition-opacity">EN</button>
+        </div>
+        <div class="w-1/3 md:w-1/4 text-center md:text-right md:pr-12 pointer-events-auto">
+            <button id="menu-toggle" class="hover:opacity-50 transition-opacity" data-i18n="navMenu">MENU</button>
+        </div>
+        <div class="w-1/3 md:w-1/4 text-right pointer-events-auto flex justify-end gap-6">
+            <button class="lang-toggle hover:opacity-50 transition-opacity md:hidden">EN</button>
+            <button id="about-toggle" class="hover:opacity-50 transition-opacity hidden md:inline-block uppercase" data-i18n="navTalk">ABOUT ME!</button>
+        </div>
+    </nav>
+
+    <!-- MENU -->
+    <div id="menu-overlay" class="fixed inset-0 bg-nammaDark text-white z-[70] flex flex-col justify-between px-6 md:px-10 pt-32 pb-10 transform -translate-y-full will-change-transform">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 h-full content-center max-w-[1600px] mx-auto w-full">
+            <div class="md:col-span-6 flex flex-col gap-6 md:gap-10 text-5xl md:text-7xl font-black uppercase tracking-tighter items-start">
+                <a href="#section-intro" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuHome">HOME.</a>
+                <a href="#section-archive" class="menu-link hover:opacity-50 transition-opacity w-fit" data-i18n="menuWork">WORK.</a>
+                <button id="menu-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left" data-i18n="menuAbout">ABOUT ME.</button>
+            </div>
+            
+            <div class="md:col-span-4 md:col-start-9 flex flex-col justify-end text-xs md:text-sm font-medium tracking-widest uppercase gap-4 pb-4">
+                <p class="text-gray-500 border-b border-white/20 pb-4 mb-2" data-i18n="menuSocial">SOCIALS</p>
+                <div class="flex flex-col gap-1">
+                    <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:opacity-50 transition-opacity">TWITTER / X</a>
+                    <a href="#" class="copy-email-btn hover:opacity-50 transition-opacity lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 独立悬浮的 CLOSE 按钮 (专属于 ABOUT ME 浮层) -->
+    <div id="about-close-container" class="fixed top-6 md:top-10 right-6 md:right-10 z-[100] text-xs tracking-widest uppercase font-medium pointer-events-auto opacity-0 invisible">
+        <button id="about-close" class="hover:opacity-50 transition-opacity text-black" data-i18n="navClose">CLOSE</button>
+    </div>
+
+    <!-- ABOUT ME 下拉浮层 -->
+    <div id="about-overlay" data-lenis-prevent class="fixed inset-0 bg-[#EAEAEA] text-nammaDark z-[80] flex flex-col transform -translate-y-full will-change-transform overflow-y-auto hide-scrollbar">
+        <div class="max-w-[1440px] w-full mx-auto px-6 md:px-10 pt-32 md:pt-40 pb-32">
+            <h2 class="text-[12vw] leading-none font-black uppercase tracking-tighter mb-16 md:mb-32 flex flex-wrap items-center">
+                <span data-i18n="aboutTitle1" class="w-full block mb-2 md:mb-4">HELLO,</span>
+                <span class="inline-block w-[1.8em] h-[0.85em] bg-gray-300 rounded-xl md:rounded-2xl overflow-hidden mr-3 md:mr-4 shrink-0">
+                    <img src="https://media.hey-makkie.cn/videos/MYSELF.gif" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-500">
+                </span>
+                <span data-i18n="aboutTitle2">我是MAKKIE.</span>
+            </h2>
+
+            <div class="flex flex-col w-full border-t border-black/10">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelIntro">NAME</div>
+                    <div class="md:col-span-10 w-full">
+                        <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="aboutValueIntro">
+                            UIUX DESIGNER. FOCUSING ON EMOTIONAL SYSTEMS & WEB3.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2" data-i18n="aboutLabelExp">EXPERIENCE</div>
+                    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp1Title">UIUX DESIGNER @ 职屿科技（苏州）有限公司</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp1Desc">主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp1Time">2024.10 - 2025.11</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp2Title">品牌文化专员 @ 远东控股集团有限公司</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp2Desc">主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp2Time">2023.07 - 2024.07</span>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start">
+                            <div class="flex-1 space-y-4">
+                                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight" data-i18n="exp3Title">视觉设计实习 @ 科大讯飞股份有限公司</h3>
+                                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl" data-i18n="exp3Desc">参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。</p>
+                            </div>
+                            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1 md:mt-1" data-i18n="exp3Time">2022.11 - 2023.01</span>
+                        </div>
+                    </div>
+                </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start py-12 md:py-20 border-b border-black/10">
+    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black pt-2">AWARDS</div>
+    <div class="md:col-span-10 w-full flex flex-col gap-12 md:gap-16">
+
+        <!-- 黑客松 -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">Third Prize · HerSolidity Pink Hackathon</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">情绪星域 · Track 1: Life & Co-existence · Powered by Avalanche, Web3Compass</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026.04</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/hackathon-cert.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+        <!-- Founderz -->
+        <div class="award-hover-row flex flex-col md:flex-row gap-2 md:gap-8 justify-between items-start relative">
+            <div class="flex-1 space-y-4">
+                <h3 class="text-xl md:text-2xl font-bold uppercase tracking-tight">AI Skills 4 Women · Class of 2026</h3>
+                <p class="text-sm md:text-base text-gray-600 leading-relaxed font-normal normal-case max-w-3xl">Founderz Business School × Microsoft · Barcelona, Spain</p>
+            </div>
+            <span class="text-xs md:text-sm font-medium tracking-widest uppercase text-gray-400 shrink-0 mt-1">2026</span>
+            <div class="award-preview" style="opacity:0; transform:translateY(8px); transition: opacity 0.3s ease, transform 0.3s ease; position:absolute; right:80px; top:-8px; width:500px; border-radius:12px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.15); pointer-events:none;">
+                <img src="https://media.hey-makkie.cn/images/certificate-ai-skills-4-women.jpg" class="w-full h-full object-cover" style="display:block;">
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start md:items-center py-8 md:py-12 border-b border-black/10 group cursor-pointer copy-email-btn" data-email="zhuaizhuaizhang@gmail.com" title="Click to copy">
+                    <div class="md:col-span-2 text-xs tracking-widest uppercase font-medium text-black" data-i18n="aboutLabelContact">EMAIL</div>
+                    <div class="md:col-span-10 text-3xl md:text-5xl lg:text-6xl font-black lowercase text-black/15 group-hover:text-black transition-colors duration-500">
+                        zhuaizhuaizhang@gmail.com
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Screen 1: Intro -->
+    <section class="relative w-full h-screen overflow-hidden flex flex-col items-center justify-center bg-nammaBg" id="section-intro">
+        <h1 class="absolute z-0 text-huge font-black text-[#E5E5E5] select-none pointer-events-none whitespace-nowrap" id="hero-title">
+            MAKKIE
+        </h1>
+        
+        <div class="relative z-10 flex flex-col items-center mt-20">
+            <div id="pulse-node" class="w-2.5 h-2.5 bg-black rounded-full mb-12"></div>
+            <div class="text-center font-medium text-xs md:text-sm tracking-[0.2em] uppercase space-y-2">
+                <p data-i18n="introDesc1">UIUX设计师</p>
+                <p class="text-gray-500 leading-relaxed" data-i18n="introDesc2">探索感知、交互与视觉表达<br />目前主要在研究人际关系中的情绪索取模式与自我保护</p>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-6 md:left-10 font-medium text-xs tracking-widest uppercase" data-i18n="portfolioText">
+            [ WITH MAKKIE 2026 ]
+        </div>
+        <div class="absolute bottom-10 right-6 md:right-10 font-medium text-xs tracking-widest uppercase flex items-center gap-2">
+            <span data-i18n="scrollText">滑动</span> <span class="block w-8 h-[1px] bg-black"></span>
+        </div>
+    </section>
+
+    <!-- Screen 2: The Conflict -->
+    <section class="relative w-full min-h-screen bg-nammaBg text-nammaDark py-32 px-6 md:px-20 overflow-hidden flex flex-col justify-center" id="section-conflict">
+        <div class="max-w-[1600px] mx-auto w-full relative flex flex-col items-center text-center">
+            <p class="font-mono text-[10px] md:text-xs tracking-[0.2em] uppercase text-gray-500 mb-10 md:mb-16 font-medium" data-i18n="conflictSub">
+                挑战的本质
+            </p>
+            <div class="flex flex-col items-center text-[7vw] md:text-[5vw] font-black uppercase tracking-tighter leading-none w-full">
+                <div class="overflow-hidden"><span class="block conflict-line transform translate-y-full" data-i18n="conflictLine1">在AI轰炸的发展时代下</span></div>
+                <div class="overflow-hidden"><span class="block conflict-line transform translate-y-full" data-i18n="conflictLine2">一会儿焦虑 一会儿<span class="border-b-[0.06em] border-black pb-1 md:pb-2">「我可以」</span></span></div>
+                <div class="overflow-hidden"><span class="block conflict-line transform translate-y-full" data-i18n="conflictLine3">这是关于MAKKIE的探索与求知</span></div>
+                <div class="overflow-hidden"><span class="block conflict-line transform translate-y-full" data-i18n="conflictLine4">当然，本质是为了<span class="border-b-[0.06em] border-black pb-1 md:pb-2">「求职」</span></span></div>
+                <div class="overflow-hidden"><span class="block conflict-line transform translate-y-full" data-i18n="conflictLine5">挑战的本质在于<span class="border-b-[0.06em] border-black pb-1 md:pb-2">行动。</span></span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screen 3: Archive -->
+    <section class="relative w-full bg-nammaBg py-32 md:py-48 px-6 md:px-20" id="section-archive">
+        <div class="max-w-[1600px] mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 md:mb-40">
+                <h2 class="text-6xl md:text-[8rem] font-black uppercase tracking-tighter leading-none mb-6 md:mb-0" data-i18n="archiveTitle">
+                    项目档案.
+                </h2>
+                <div class="font-medium text-xs md:text-sm tracking-widest uppercase text-left md:text-right">
+                    <p data-i18n="archiveSub1">将感知结构化。</p>
+                    <p class="text-gray-500" data-i18n="archiveSub2">数字实验与精选归档。</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-x-12 md:gap-y-32">
+                
+                <!-- 项目 1 -->
+                <a href="starfield.html" class="project-card block md:col-span-7 group">
+                    <div class="project-img-wrapper overflow-hidden aspect-[4/3] bg-gray-200 mb-6 relative">
+                        <img src="https://media.hey-makkie.cn/images/STARFIELD/background.webp" alt="Starfield" class="w-full h-full object-cover" style="view-transition-name: hero-starfield;">
+                        <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="flex flex-col font-medium uppercase tracking-widest">
+                        <div class="flex justify-between text-xs md:text-sm border-t border-black/20 pt-4">
+                            <span class="font-bold" data-i18n="proj1Name">MAKKIE'S STARFIELD</span>
+                            <span>01 / 04</span>
+                        </div>
+                        <span class="text-gray-500 text-xs mt-2" data-i18n="proj1Desc">描绘不可见之物。</span>
+                    </div>
+                </a>
+
+                <!-- 项目 2 -->
+                <a href="atlas.html" class="project-card block md:col-span-4 md:col-start-9 md:mt-48 group">
+                    <div class="project-img-wrapper overflow-hidden aspect-[3/4] bg-gray-200 mb-6 relative">
+                        <img src="https://media.hey-makkie.cn/images/ATLAS/atlas.jpg" alt="Atlas" class="w-full h-full object-cover" style="view-transition-name: hero-atlas;">
+                        <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="flex flex-col font-medium uppercase tracking-widest">
+                        <div class="flex justify-between text-xs md:text-sm border-t border-black/20 pt-4">
+                            <span class="font-bold" data-i18n="proj2Name">EMOTIONAL ATLAS</span>
+                            <span>02 / 04</span>
+                        </div>
+                        <span class="text-gray-500 text-xs mt-2" data-i18n="proj2Desc">一组情绪相关的视觉表达。</span>
+                    </div>
+                </a>
+
+                <!-- 项目 3 -->
+                <a href="dimensions.html" class="project-card block md:col-span-5 md:col-start-2 group">
+                    <div class="project-img-wrapper overflow-hidden aspect-square bg-gray-200 mb-6 relative">
+                        <img src="https://media.hey-makkie.cn/images/SpatialCard/lulaienvironment.jpg" alt="Dimensions" class="w-full h-full object-cover" style="view-transition-name: hero-dimensions;">
+                        <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="flex flex-col font-medium uppercase tracking-widest">
+                        <div class="flex justify-between text-xs md:text-sm border-t border-black/20 pt-4">
+                            <span class="font-bold" data-i18n="proj3Name">空间卡</span>
+                            <span>03 / 04</span>
+                        </div>
+                        <span class="text-gray-500 text-xs mt-2" data-i18n="proj3Desc">基于 360° 场景的游戏化探索体验。</span>
+                    </div>
+                </a>
+
+                <!-- 项目 4 -->
+                <a href="fragments.html" class="project-card block md:col-span-6 md:col-start-7 md:mt-32 group">
+                    <div class="project-img-wrapper overflow-hidden aspect-[16/9] bg-gray-200 mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1505909182942-e2f09aee3e89?q=80&w=2400&auto=format&fit=crop" alt="Fragments" class="w-full h-full object-cover" style="view-transition-name: hero-fragments;">
+                        <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <div class="flex flex-col font-medium uppercase tracking-widest">
+                        <div class="flex justify-between text-xs md:text-sm border-t border-black/20 pt-4">
+                            <span class="font-bold" data-i18n="proj4Name">一些零散的作品</span>
+                            <span>04 / 04</span>
+                        </div>
+                        <span class="text-gray-500 text-xs mt-2" data-i18n="proj4Desc">如其名，一个设计合集。</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🌟 全局统一 Footer -->
+    <section class="w-full relative bg-[#E5E5E5]" id="section-footer">
+        
+        <div class="w-full h-screen overflow-hidden flex flex-col justify-end bg-[#E5E5E5]" id="footer-content">
+            
+            <div class="w-full max-w-[1440px] mx-auto px-6 flex flex-col justify-end h-full pb-6">
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-12 z-10 shrink-0 w-full mb-12 mt-24">
+                    
+                    <div class="md:col-span-4 flex flex-col gap-12 font-medium text-xs md:text-sm tracking-widest uppercase text-black">
+                        <div class="flex flex-col gap-4 items-start">
+                            <a href="#section-intro" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuHome">HOME.</a>
+                            <a href="#section-archive" class="hover:opacity-50 transition-opacity w-fit menu-link" data-i18n="menuWork">WORK.</a>
+                            <button id="footer-about-toggle" class="hover:opacity-50 transition-opacity w-fit text-left uppercase" data-i18n="menuAbout">ABOUT ME.</button>
+                        </div>
+                        <div class="flex flex-col gap-1 text-gray-500">
+                            <a href="https://x.com/Zhuaizhaui" target="_blank" class="hover:text-black transition-colors w-fit">TWITTER / X</a>
+                            <a href="#" class="copy-email-btn hover:text-black transition-colors text-black w-fit lowercase" data-email="zhuaizhuaizhang@gmail.com">zhuaizhuaizhang@gmail.com</a>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4 md:col-start-9 flex md:justify-end font-medium text-xs md:text-sm tracking-wider uppercase text-black">
+                        <ul class="space-y-6">
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core1">UIUX 与 情绪系统</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core2">AI 驱动工作流</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core3">Web3 生态探索</span>
+                            </li>
+                            <li class="flex items-center gap-4 group">
+                                <span class="w-2 h-2 rounded-full bg-black/10 group-hover:bg-black transition-colors"></span>
+                                <span data-i18n="core4">Vibecoding 与 一丢丢前端开发</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <div class="w-full shrink-0 flex flex-col justify-end z-0">
+                    <svg class="logo-stretch w-full block origin-bottom" style="height: 5vh;" viewBox="0 0 409 91" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10.6875 0H28L42.3125 63.3125L56.625 0H73.875L49.375 91H35.25L10.6875 0ZM0 0H17.9375L21.375 69.75V91H0V0ZM66.625 0H84.625V91H63.1875V69.75L66.625 0ZM132.625 19.125L115.688 91H92.6875L120.75 0H135.125L132.625 19.125ZM145.875 91L128.938 19.125L126.125 0H140.75L168.875 91H145.875ZM146.562 57.0625V74H107.125V57.0625H146.562ZM197.125 0V91H175.75V0H197.125ZM242.25 0L213.5 46.125L195.812 68.6875L191.75 48.5625L202.375 28.5625L215.938 0H242.25ZM216.5 91L199.875 50L216.562 37.4375L241.75 91H216.5ZM268.5 0V91H247.125V0H268.5ZM313.625 0L284.875 46.125L267.188 68.6875L263.125 48.5625L273.75 28.5625L287.312 0H313.625ZM287.875 91L271.25 50L287.938 37.4375L313.125 91H287.875ZM340.875 0V91H319.562V0H340.875ZM408.125 74.125V91H368.312V74.125H408.125ZM375.75 0V91H354.375V0H375.75ZM402.938 36.125V52.4375H368.312V36.125H402.938ZM408.312 0V16.9375H368.312V0H408.312" fill="#0A0A0A"/>
+                    </svg>
+                </div>
+
+            </div>
+
+            <div class="w-full border-t border-black/10 shrink-0 z-10 bg-[#E5E5E5] flex justify-center">
+                <div class="w-full max-w-[1440px] px-2 py-6 flex justify-between items-center font-medium text-[10px] md:text-xs uppercase tracking-widest text-black overflow-hidden">
+                    <p data-i18n="copyright1" class="whitespace-nowrap truncate mr-4">构建克制而有张力的数字体验。</p>
+                    <p class="whitespace-nowrap shrink-0">SUZHOU, CN&nbsp;&nbsp; 2026 ©</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.2/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+    <script>
+        const translations = {
+            zh: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                menuAbout: "ABOUT ME.",
+                
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "我是MAKKIE.",
+                aboutLabelIntro: "个人简介",
+                aboutValueIntro: "UIUX设计师。专注于情绪系统、AI工作流与WEB3的探索与设计。",
+                aboutLabelExp: "工作经历",
+                exp1Title: "UIUX DESIGNER @ 职屿科技（苏州）有限公司",
+                exp1Time: "2024.10 - 2025.11",
+                exp1Desc: "主导知间平台MVP的产品设计与视觉体系搭建，涵盖空间卡机制、AI Agent模块与用户成长系统。同期负责西交利物浦大学全景平台与虚拟仓储教学系统（Unreal Engine）的UI/UX设计。",
+                exp2Title: "品牌文化专员 @ 远东控股集团有限公司",
+                exp2Time: "2023.07 - 2024.07",
+                exp2Desc: "主导第十五届中国新能源展馆视觉统筹，从信息结构规划到画面布局，展会吸引超500人次参与。参与“远东智慧能源科技馆”空间交互设计延伸项目。",
+                exp3Title: "视觉设计实习 @ 科大讯飞股份有限公司",
+                exp3Time: "2022.11 - 2023.01",
+                exp3Desc: "参与vivo、华为等品牌主题图标设计项目，作品成功上线至品牌商店。",
+                aboutLabelContact: "个人邮箱",
+
+                menuHome: "HOME.",
+                menuArchive: "ARCHIVE.",
+                menuContact: "CONTACT.",
+                menuSocial: "SOCIALS",
+                portfolioText: "[ WITH MAKKIE 2026 ]",
+                scrollText: "一条线",
+                introDesc1: "UIUX设计师",
+                introDesc2: "探索感知、交互与视觉表达<br />目前主要在研究人际关系中的情绪索取模式与自我保护",
+                conflictSub: "挑战的本质",
+                conflictLine1: "在AI轰炸式的发展时代下",
+                conflictLine2: "一会儿焦虑，一会儿<span class='border-b-[0.06em] border-black pb-1 md:pb-2'>「我可以」</span>",
+                conflictLine3: "这是关于MAKKIE的探索与求知",
+                conflictLine4: "当然，也是为了<span class='border-b-[0.06em] border-black pb-1 md:pb-2'>「求职」</span>",
+                conflictLine5: "挑战的本质在于<span class='border-b-[0.06em] border-black pb-1 md:pb-2'>行动。</span>",
+                archiveTitle: "项目档案.",
+                archiveSub1: "将感知结构化。",
+                archiveSub2: "进行体验探索与视觉归档。",
+                proj1Name: "MAKKIE'S STARFIELD",
+                proj1Desc: "描绘不可见之物。",
+                proj2Name: "EMOTIONAL ATLAS",
+                proj2Desc: "一组情绪相关的视觉表达。",
+                proj3Name: "空间卡",
+                proj3Desc: "基于 360° 场景的游戏化探索体验。",
+                proj4Name: "一些零散的作品",
+                proj4Desc: "如其名，一个设计合集。",
+                menuWork: "WORK.",
+                core1: "UIUX 与 情绪系统",
+                core2: "AI 驱动工作流",
+                core3: "Web3 生态探索",
+                core4: "Vibecoding 与 一丢丢前端开发",
+                copyright1: "在行动中理解世界。"
+            },
+            en: {
+                navMenu: "MENU",
+                navClose: "CLOSE",
+                navTalk: "ABOUT ME!",
+                menuAbout: "ABOUT ME.",
+                
+                aboutTitle1: "HELLO,",
+                aboutTitle2: "I'M MAKKIE.",
+                aboutLabelIntro: "INTRO",
+                aboutValueIntro: "UI/UX Designer focusing on emotional systems, AI workflows & Web3.",
+                aboutLabelExp: "EXPERIENCE",
+                exp1Title: "UI/UX DESIGNER @ Zhiyu Technology (Suzhou) Co., Ltd.",
+                exp1Time: "2024.10 - 2025.11",
+                exp1Desc: "Led the product design and visual system creation for the ZhiJian platform MVP, covering the spatial card mechanism, AI Agent modules, and user growth system. Simultaneously handled UI/UX design for XJTLU's panoramic platform and virtual warehousing teaching system (Unreal Engine).",
+                exp2Title: "BRAND CULTURE SPECIALIST @ Far East Holding Group Co., Ltd.",
+                exp2Time: "2023.07 - 2024.07",
+                exp2Desc: "Led the visual coordination of the 15th China New Energy Exhibition Hall, from info architecture to layout, attracting over 500 attendees. Participated in the spatial interaction design extension project for the Far East Smart Energy Science and Technology Museum.",
+                exp3Title: "VISUAL DESIGN INTERN @ iFLYTEK Co., Ltd.",
+                exp3Time: "2022.11 - 2023.01",
+                exp3Desc: "Participated in theme icon design projects for brands like vivo and Huawei, with works successfully launched in their respective brand stores.",
+                aboutLabelContact: "EMAIL",
+
+                menuHome: "HOME.",
+                menuArchive: "WORK.",
+                menuContact: "CONTACT.",
+                menuSocial: "SOCIALS",
+                portfolioText: "[ WITH MAKKIE 2026 ]",
+                scrollText: "SCROLL",
+                introDesc1: "UI/UX Designer",
+                introDesc2: "Exploring perception, interaction, and visual expression.<br />Currently focusing on emotional extraction patterns and self-protection in relationships.",
+                conflictSub: "THE ESSENCE OF CHALLENGE",
+                conflictLine1: "IN THE ERA OF AI BOMBARDMENT",
+                conflictLine2: "OSCILLATING BETWEEN ANXIETY AND '<span class='border-b-[0.06em] border-black pb-1 md:pb-2'>I GOT THIS</span>'",
+                conflictLine3: "AN EXPLORATION BY MAKKIE",
+                conflictLine4: "ULTIMATELY SEEKING <span class='border-b-[0.06em] border-black pb-1 md:pb-2'>A CAREER</span>",
+                conflictLine5: "THE ESSENCE LIES IN <span class='border-b-[0.06em] border-black pb-1 md:pb-2'>ACTION.</span>",
+                archiveTitle: "ARCHIVE.",
+                archiveSub1: "Structuring perceptions.",
+                archiveSub2: "A curated collection of digital artifacts.",
+                proj1Name: "MAKKIE'S STARFIELD",
+                proj1Desc: "Mapping the invisible.",
+                proj2Name: "EMOTIONAL ATLAS",
+                proj2Desc: "A set of visual expressions related to emotions.",
+                proj3Name: "SPATIAL CARDS",
+                proj3Desc: "A gamified exploration experience based on 360° scenes.",
+                proj4Name: "SCATTERED WORKS",
+                proj4Desc: "As the name suggests, a design collection.",
+                menuWork: "WORK.",
+                core1: "UIUX & Emotional Systems",
+                core2: "AI-Driven Workflows",
+                core3: "Web3 Ecosystems",
+                core4: "Vibecoding & A little bit Front-end",
+                copyright1: "Understanding the world through action."
+            }
+        };
+
+        let currentLang = 'zh'; 
+        const langToggleBtns = document.querySelectorAll('.lang-toggle');
+        const i18nElements = document.querySelectorAll('[data-i18n]');
+        const menuToggleBtn = document.getElementById('menu-toggle');
+        const navBar = document.getElementById('main-nav');
+        
+        let menuOpen = false;
+        let aboutOpen = false;
+
+        function updateLanguage(lang) {
+            i18nElements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+            langToggleBtns.forEach(btn => {
+                btn.innerText = lang === 'zh' ? 'EN' : '中文';
+            });
+            if(menuOpen) menuToggleBtn.innerText = translations[lang]['navClose'];
+            if(typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+        }
+
+        langToggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentLang = currentLang === 'zh' ? 'en' : 'zh';
+                updateLanguage(currentLang);
+            });
+        });
+        updateLanguage(currentLang);
+
+        // ==== Lenis Smooth Scroll Setup ====
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true,
+            wheelMultiplier: 1,
+        });
+
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time)=>{ lenis.raf(time * 1000) });
+        gsap.ticker.lagSmoothing(0);
+        gsap.registerPlugin(ScrollTrigger);
+
+        const menuOverlay = document.getElementById('menu-overlay');
+        const aboutOverlay = document.getElementById('about-overlay');
+        const aboutToggleBtn = document.getElementById('about-toggle');
+        const aboutCloseBtn = document.getElementById('about-close');
+        const menuLinks = document.querySelectorAll('.menu-link');
+        const menuAboutToggle = document.getElementById('menu-about-toggle');
+        const footerAboutToggle = document.getElementById('footer-about-toggle');
+
+        function toggleMenu() {
+            if(aboutOpen) toggleAbout();
+            menuOpen = !menuOpen;
+            if(menuOpen) {
+                gsap.to(menuOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                menuToggleBtn.innerText = translations[currentLang]['navClose'];
+                lenis.stop(); 
+            } else {
+                gsap.to(menuOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                menuToggleBtn.innerText = translations[currentLang]['navMenu'];
+                lenis.start(); 
+            }
+        }
+
+        function toggleAbout() {
+            if(menuOpen) toggleMenu();
+            aboutOpen = !aboutOpen;
+            if(aboutOpen) {
+                gsap.to(aboutOverlay, { y: "0%", duration: 0.8, ease: "expo.inOut" });
+                gsap.to(navBar, { autoAlpha: 0, y: -20, duration: 0.4, ease: "power2.out" });
+                gsap.to('#about-close-container', { autoAlpha: 1, duration: 0.4, delay: 0.4 });
+                lenis.stop(); 
+            } else {
+                gsap.to(aboutOverlay, { y: "-100%", duration: 0.8, ease: "expo.inOut" });
+                gsap.to('#about-close-container', { autoAlpha: 0, duration: 0.4 });
+                gsap.to(navBar, { autoAlpha: 1, y: 0, duration: 0.4, delay: 0.4, ease: "power2.out" });
+                lenis.start(); 
+            }
+        }
+
+        if(menuToggleBtn) menuToggleBtn.addEventListener('click', toggleMenu);
+        if(aboutToggleBtn) aboutToggleBtn.addEventListener('click', toggleAbout);
+        if(aboutCloseBtn) aboutCloseBtn.addEventListener('click', toggleAbout);
+        if(menuAboutToggle) menuAboutToggle.addEventListener('click', toggleAbout);
+        if(footerAboutToggle) footerAboutToggle.addEventListener('click', toggleAbout);
+
+        menuLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('href');
+                if(targetId.startsWith('#')) {
+                    e.preventDefault();
+                    if(menuOpen) toggleMenu();
+                    setTimeout(() => {
+                        lenis.scrollTo(targetId);
+                    }, 800); 
+                }
+            });
+        });
+        
+        const copyEmailBtns = document.querySelectorAll('.copy-email-btn');
+        copyEmailBtns.forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault(); 
+                const email = this.getAttribute('data-email');
+                const textArea = document.createElement("textarea");
+                textArea.value = email;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const textTarget = this.classList.contains('grid') ? this.lastElementChild : this;
+                    const originalText = textTarget.innerText;
+                    textTarget.innerText = currentLang === 'zh' ? "已复制！" : "COPIED!";
+                    setTimeout(() => { textTarget.innerText = originalText; }, 2000);
+                } catch (err) {}
+                document.body.removeChild(textArea);
+            });
+        });
+
+        const customCursor = document.getElementById('custom-cursor');
+        if (customCursor && window.matchMedia("(pointer: fine)").matches) {
+            gsap.set(customCursor, {xPercent: -50, yPercent: -50});
+            let xTo = gsap.quickTo(customCursor, "x", {duration: 0.15, ease: "power3"}),
+                yTo = gsap.quickTo(customCursor, "y", {duration: 0.15, ease: "power3"});
+
+            window.addEventListener("mousemove", e => {
+                xTo(e.clientX);
+                yTo(e.clientY);
+            });
+
+            document.addEventListener('mouseenter', (e) => {
+                if(e.target && typeof e.target.closest === 'function') {
+                    if(e.target.closest('a, button, .project-card, .menu-link, #about-close')) {
+                        gsap.to(customCursor, {scale: 3, opacity: 0.4, duration: 0.3, ease: "power2.out"});
+                    }
+                }
+            }, true);
+
+            document.addEventListener('mouseleave', (e) => {
+                if(e.target && typeof e.target.closest === 'function' && e.target.closest('a, button, .project-card, .menu-link, #about-close')) {
+                    gsap.to(customCursor, {scale: 1, opacity: 1, duration: 0.3, ease: "power2.out"});
+                }
+            }, true);
+        }
+
+        const heroTitle = document.getElementById('hero-title');
+        if (heroTitle) {
+            window.addEventListener('mousemove', (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 40; 
+                const y = (e.clientY / window.innerHeight - 0.5) * 20;
+                gsap.to(heroTitle, { x: -x, y: -y, duration: 1.5, ease: 'power2.out' });
+            });
+        }
+
+        gsap.to("#pulse-node", {
+            scale: 1.5, opacity: 0.5, duration: 1.5, repeat: -1, yoyo: true, ease: "sine.inOut"
+        });
+
+        const conflictTimeline = gsap.timeline({
+            scrollTrigger: { trigger: "#section-conflict", start: "top 65%" }
+        });
+        
+        gsap.set(".conflict-line", { y: "120%" });
+
+        conflictTimeline.to(".conflict-line", { 
+            y: "0%", duration: 1.2, stagger: 0.1, ease: "expo.out" 
+        });
+
+        gsap.utils.toArray('.project-card').forEach(card => {
+            gsap.from(card, {
+                scrollTrigger: { trigger: card, start: "top 85%" },
+                y: 80, opacity: 0, duration: 1.2, ease: "power3.out"
+            });
+        });
+
+        if (document.querySelector(".logo-stretch")) {
+            gsap.fromTo(".logo-stretch", 
+                { height: "5vh" }, 
+                {
+                    scrollTrigger: {
+                        trigger: "#section-footer", 
+                        start: "top top", 
+                        end: "+=100%", 
+                        pin: true,     
+                        scrub: 1 
+                    },
+                    height: "85vh", 
+                    ease: "none"
+                }
+            );
+        }
+    </script>
+
+<script>
+    document.querySelectorAll('.award-hover-row').forEach(row => {
+        const preview = row.querySelector('.award-preview');
+        row.addEventListener('mouseenter', () => {
+            preview.style.opacity = '1';
+            preview.style.transform = 'translateY(0)';
+        });
+        row.addEventListener('mouseleave', () => {
+            preview.style.opacity = '0';
+            preview.style.transform = 'translateY(8px)';
+        });
+    });
+</script>
+
+</body>
+</html>
